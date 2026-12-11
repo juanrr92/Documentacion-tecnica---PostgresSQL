@@ -5,6 +5,30 @@
 
 ---
 
+## Estado del trabajo (para retomar)
+
+| Tarea | Estado |
+|---|---|
+| 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_07) |
+| 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
+| 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_07) |
+| 4. Aplicación `GestionClientesJRR` | ⏳ Pendiente |
+| Documento final en Google Docs | ⏳ Pendiente |
+
+**Siguiente paso (Tarea 4):**
+- Lenguaje: **C#** en **Visual Studio Community** (.NET)
+- Pendiente de decidir: **Windows Forms** (recomendado) o **WPF**
+- Componente de conexión: **Npgsql**, desde el gestor de paquetes NuGet
+- Comprobar en Visual Studio Installer que está instalada la carga de trabajo **"Desarrollo de escritorio de .NET"**
+- Plan: 1) crear el proyecto `GestionClientesJRR` → 2) instalar Npgsql con NuGet → 3) API de gestión (`Cliente` + `GestorClientesBD`: listar, buscar, insertar, modificar, eliminar) → 4) formulario con `DataGridView` y botones → 5) ejecutar y probar
+
+**Datos de conexión** (la contraseña no se guarda aquí; está en la consola de Aiven):
+`Host=pg-juanrr-juanruizramirez92-a65f.b.aivencloud.com; Port=12446; Database=GClientesJRR; Username=avnadmin; SSL Mode=Require`
+
+**Recordatorio:** el plan Free de Aiven apaga el servicio si no se usa. Si al volver no conecta, entra en la consola de Aiven y enciéndelo (*Power on*).
+
+---
+
 ## Requisitos del documento (checklist final)
 
 - [ ] Portada
