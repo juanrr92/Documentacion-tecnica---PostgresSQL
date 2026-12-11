@@ -187,7 +187,23 @@ Primero se intenta crear desde el asistente de DBeaver (clic derecho en **Bases 
 
 `[📸 T3_02_error_tablespace.png]`
 
-_(pendiente: creación con SQL, tabla `ClientesJRR`, 5 clientes)_
+**Creación mediante SQL**
+
+Desde el **Editor SQL** de DBeaver (clic derecho en la conexión → *Editor SQL* → *Abrir script SQL*, o `Ctrl + ]`) se ejecuta con `Ctrl + Enter`:
+
+```sql
+CREATE DATABASE "GClientesJRR";
+```
+
+El panel *Estadísticas* confirma que la sentencia se ha ejecutado sin errores (0,37 s). El modo de transacción está en **Auto** (*auto-commit*), necesario porque `CREATE DATABASE` no se puede ejecutar dentro de una transacción.
+
+`[📸 T3_03_crear_base_datos_sql.png]`
+
+Al actualizar el navegador (`F5` sobre *Bases de Datos*), la nueva base de datos `GClientesJRR` aparece junto a `defaultdb` y `_aiven`. Esta última es una base de datos interna que Aiven usa para gestionar el servicio y no debe modificarse.
+
+`[📸 T3_04_base_datos_creada.png]`
+
+_(pendiente: tabla `ClientesJRR`, 5 clientes)_
 
 ---
 
