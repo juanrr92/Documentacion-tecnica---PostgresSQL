@@ -12,7 +12,7 @@
 | 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_08) |
 | 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
 | 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06) |
-| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 a T4_05 hechas; aplicación funcionando; siguiente: prueba de inserción T4_06) |
+| 4. Aplicación `GestionClientesJRR` | ✅ Completa (capturas T4_01 a T4_06; código en `GestionClientesJRR/`) |
 | Documento final en Google Docs | ⏳ Pendiente |
 
 **Siguiente paso (Tarea 4):**
@@ -467,7 +467,11 @@ Al ejecutar la aplicación (`F5`), la ventana se conecta con el servidor remoto 
 
 **Problema encontrado:** en la primera ejecución los títulos de las columnas salían cortados. La cabecera del `DataGridView` tiene por defecto una altura fija (23 píxeles), insuficiente cuando Windows usa una escala de pantalla mayor del 100 %. Se soluciona en el diseñador: en la ventana **Propiedades** de `dgvClientes` se cambia **`ColumnHeadersHeightSizeMode`** a **`AutoSize`**, para que la altura se ajuste al texto.
 
-_(pendiente: prueba de inserción)_
+**Prueba de inserción:** para comprobar que la API también escribe en la base de datos remota, se pulsa **Limpiar**, se introduce un cliente nuevo con los datos del alumno (DNI ficticio `20202020W`) y se pulsa **Añadir**. La aplicación ejecuta `InsertarClienteAsync()`, vuelve a cargar la tabla desde Aiven y muestra **7 clientes**, con el nuevo ordenado por apellidos. La barra de estado confirma *"Cliente 20202020W añadido"*.
+
+`[📸 T4_06_prueba_insercion.png]`
+
+**Limitación:** la aplicación (igual que la restricción `CHECK` de la tabla) valida solo el **formato** del DNI (8 números y una letra), no que la letra de control sea la correcta. Una posible mejora sería calcular la letra (resto de dividir el número entre 23) y compararla.
 
 ---
 
