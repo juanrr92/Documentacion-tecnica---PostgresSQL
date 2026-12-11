@@ -142,7 +142,24 @@ La primera vez que se abre, DBeaver pregunta si se quiere crear una base de dato
 
 ### 2.4 Conexión con el servidor remoto
 
-_(pendiente)_
+A partir de los problemas del apartado 1.2, la conexión definitiva se configura con los parámetros de *Connection information* de Aiven:
+
+| Campo en DBeaver | Valor |
+|---|---|
+| Servidor | `pg-juanrr-juanruizramirez92-a65f.b.aivencloud.com` |
+| Puerto | `12446` |
+| Base de datos | `defaultdb` |
+| Nombre de usuario | `avnadmin` |
+| Contraseña | La de Aiven (se copia con el icono de copiar, sin mostrarla) |
+| Nombre de conexión | `Aiven - pg-juanrr` |
+
+Además, con el botón **"+ SSH, SSL, ..."** se añade la pestaña **SSL** y se establece el **Modo SSL** en `require`, el mismo que indica Aiven. Así el cliente solo acepta conexiones cifradas, en lugar del `prefer` por defecto, que permitiría conectar sin cifrar si el servidor no ofreciera SSL. Los certificados son opcionales: Aiven no pide certificado de cliente, y el certificado de CA solo hace falta con los modos `verify-ca` o `verify-full`, que además comprueban la identidad del servidor.
+
+`[📸 T2_03_configuracion_ssl.png]`
+
+Tras comprobarla con **"Probar conexión..."** se pulsa **Finalizar**. La conexión aparece en el *Database Navigator*, desde donde se recorre su estructura: conexión → `defaultdb` → Esquemas → `public`.
+
+`[📸 T2_04_conexion_navegador.png]`
 
 ---
 
