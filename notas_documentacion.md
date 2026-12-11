@@ -225,7 +225,31 @@ La sentencia se ejecuta sin errores (0,077 s).
 
 `[📸 T3_05_crear_tabla.png]`
 
-_(pendiente: estructura de la tabla, 5 clientes)_
+En el navegador se comprueba la estructura de la tabla en `GClientesJRR → Esquemas → public → Tablas → ClientesJRR → Columnas`. Aparecen sus tres columnas: `DNI (bpchar(9))`, `Nombre (varchar(20))` y `Apellidos (varchar(40))`. `bpchar` (*blank-padded char*) es el nombre interno de PostgreSQL para `CHAR`: rellena con espacios hasta la longitud fija.
+
+`[📸 T3_06_estructura_tabla.png]`
+
+### 3.3 Inserción de clientes
+
+Se insertan 6 clientes de prueba (el enunciado pide al menos 5) con una sola sentencia `INSERT` de varias filas, y se comprueba el resultado con un `SELECT`:
+
+```sql
+INSERT INTO "ClientesJRR" ("DNI", "Nombre", "Apellidos") VALUES
+    ('12345678Z', 'Ana',    'García López'),
+    ('11111111H', 'Luis',   'Martínez Ruiz'),
+    ('22222222J', 'María',  'Fernández Gómez'),
+    ('33333333P', 'Carlos', 'Sánchez Pérez'),
+    ('44444444A', 'Lucía',  'Romero Díaz'),
+    ('87654321X', 'Javier', 'Moreno Torres');
+
+SELECT * FROM "ClientesJRR";
+```
+
+Los DNI son ficticios, pero con la letra de control correcta.
+
+Como hay dos sentencias, el script se ejecuta completo con **`Alt + X`** en lugar de `Ctrl + Enter`, que ejecuta solo la sentencia donde está el cursor. DBeaver muestra el resultado de cada sentencia en una pestaña: *Estadísticas 1* para el `INSERT` y *ClientesJRR 1* con los datos del `SELECT`.
+
+`[📸 T3_07_insercion_clientes.png]`
 
 ---
 
