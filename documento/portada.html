@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Portada</title>
+<style>
+  :root {
+    --tinta: #0E2033;
+    --tinta-2: #14304A;
+    --azul: #6FA3D6;
+    --azul-tenue: #3C6A96;
+    --niebla: #C9D8E8;
+    --ambar: #F2B544;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 794px; height: 1123px; }
+  body {
+    background: var(--tinta);
+    color: #fff;
+    font-family: "IBM Plex Sans", sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+  .rejilla {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(111,163,214,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(111,163,214,.07) 1px, transparent 1px),
+      linear-gradient(rgba(111,163,214,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(111,163,214,.035) 1px, transparent 1px);
+    background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+    background-position: 48px 48px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 92%);
+  }
+  .contenido { position: absolute; inset: 0; padding: 72px 72px 64px; display: flex; flex-direction: column; }
+  .asignatura { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--niebla); letter-spacing: .01em; }
+  .asignatura strong { font-weight: 600; color: #fff; font-size: 15px; }
+  .titulo { margin-top: 150px; }
+  .practica { font-family: "IBM Plex Mono", monospace; font-size: 14px; color: var(--ambar); margin-bottom: 18px; }
+  h1 { font-weight: 600; font-size: 80px; line-height: .98; letter-spacing: -.025em; }
+  .subtitulo { margin-top: 26px; max-width: 520px; font-family: "IBM Plex Serif", serif; font-weight: 300; font-size: 21px; line-height: 1.45; color: var(--niebla); }
+  .esquema { margin-top: auto; margin-bottom: 70px; }
+  .pie { border-top: 1px solid rgba(201,216,232,.25); padding-top: 22px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .autor-etiqueta { font-size: 12px; color: var(--azul); margin-bottom: 6px; }
+  .autor { font-size: 26px; font-weight: 500; letter-spacing: -.005em; }
+  .iniciales { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--azul); }
+  svg text { font-family: "IBM Plex Sans", sans-serif; }
+  svg .mono { font-family: "IBM Plex Mono", monospace; }
+</style>
+</head>
+<body>
+  <div class="rejilla"></div>
+  <div class="contenido">
+    <div class="asignatura">
+      <strong>Desarrollo de Interfaces</strong>
+      <span>2º DAM</span>
+    </div>
+
+    <div class="titulo">
+      <div class="practica">Práctica 3</div>
+      <h1>Documentación<br>técnica</h1>
+      <p class="subtitulo">Instalación, configuración y prueba de un servidor de bases de datos PostgreSQL remoto en Aiven</p>
+    </div>
+
+    <svg class="esquema" width="650" height="210" viewBox="0 0 650 210">
+      <defs>
+        <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#F2B544"/>
+        </marker>
+      </defs>
+      <!-- línea de datos -->
+      <line x1="140" y1="88" x2="170" y2="88" stroke="#F2B544" stroke-width="1.6" marker-end="url(#flecha)"/>
+      <line x1="310" y1="88" x2="340" y2="88" stroke="#F2B544" stroke-width="1.6" marker-end="url(#flecha)"/>
+      <line x1="480" y1="88" x2="510" y2="88" stroke="#F2B544" stroke-width="1.6" marker-end="url(#flecha)"/>
+
+      <!-- nodos -->
+      <g>
+        <text x="0" y="22" class="mono" font-size="11" fill="#6FA3D6">01  servidor</text>
+        <rect x="0.75" y="40.75" width="138.5" height="94.5" fill="#14304A" stroke="#6FA3D6" stroke-width="1.5"/>
+        <text x="14" y="70" font-size="15" font-weight="600" fill="#fff">Aiven</text>
+        <text x="14" y="90" font-size="12" fill="#C9D8E8">PostgreSQL 18.7</text>
+        <text x="14" y="118" class="mono" font-size="10.5" fill="#6FA3D6">pg-juanrr:12446</text>
+      </g>
+      <g transform="translate(170,0)">
+        <text x="0" y="22" class="mono" font-size="11" fill="#6FA3D6">02  cliente</text>
+        <rect x="0.75" y="40.75" width="138.5" height="94.5" fill="none" stroke="#6FA3D6" stroke-width="1.5"/>
+        <text x="14" y="70" font-size="15" font-weight="600" fill="#fff">DBeaver</text>
+        <text x="14" y="90" font-size="12" fill="#C9D8E8">Community 26.3</text>
+        <text x="14" y="118" class="mono" font-size="10.5" fill="#6FA3D6">sslmode=require</text>
+      </g>
+      <g transform="translate(340,0)">
+        <text x="0" y="22" class="mono" font-size="11" fill="#6FA3D6">03  base de datos</text>
+        <rect x="0.75" y="40.75" width="138.5" height="94.5" fill="none" stroke="#6FA3D6" stroke-width="1.5"/>
+        <text x="14" y="70" font-size="15" font-weight="600" fill="#fff">GClientesJRR</text>
+        <text x="14" y="90" font-size="12" fill="#C9D8E8">tabla ClientesJRR</text>
+        <text x="14" y="118" class="mono" font-size="10.5" fill="#6FA3D6">6 clientes</text>
+      </g>
+      <g transform="translate(510,0)">
+        <text x="0" y="22" class="mono" font-size="11" fill="#6FA3D6">04  aplicación</text>
+        <rect x="0.75" y="40.75" width="138.5" height="94.5" fill="none" stroke="#F2B544" stroke-width="1.5"/>
+        <text x="14" y="70" font-size="15" font-weight="600" fill="#fff" textLength="112" lengthAdjust="spacingAndGlyphs">GestionClientesJRR</text>
+        <text x="14" y="90" font-size="12" fill="#C9D8E8">C# y Windows Forms</text>
+        <text x="14" y="118" class="mono" font-size="10.5" fill="#F2B544">Npgsql 11.0.0</text>
+      </g>
+      <text x="0" y="178" font-size="12" fill="#C9D8E8" opacity=".8">Recorrido de los datos: del servidor en la nube a la aplicación de escritorio</text>
+    </svg>
+
+    <div class="pie">
+      <div>
+        <div class="autor-etiqueta">Realizado por</div>
+        <div class="autor">Juan Antonio Ruiz Ramírez</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

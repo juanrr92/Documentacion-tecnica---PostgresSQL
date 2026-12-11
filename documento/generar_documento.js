@@ -14,10 +14,10 @@ const SALIDA = path.join(__dirname, "Practica3_Documentacion_Tecnica_JRR.docx");
 const AUTOR = "Juan Antonio Ruiz Ramírez";
 
 const C = {
-  tinta: "13293D",
-  azul: "336791",
+  tinta: "0E2033",
+  azul: "2F5D8A",
   niebla: "EEF3F8",
-  grafito: "2E3338",
+  grafito: "2A3138",
   gris: "5B6570",
   linea: "D5DDE5",
   ocre: "B7791F",
@@ -31,9 +31,9 @@ const C = {
   tipo: "2B7A78",
 };
 
-const F = { titulo: "Bahnschrift SemiBold", tituloLigero: "Bahnschrift", texto: "Cambria", codigo: "Consolas" };
+const F = { titulo: "IBM Plex Sans", tituloLigero: "IBM Plex Sans", texto: "IBM Plex Serif", codigo: "IBM Plex Mono" };
 
-const PAGINA = { ancho: 11906, alto: 16838, margenLateral: 1247, margenVertical: 1418 };
+const PAGINA = { ancho: 11906, alto: 16838, margenLateral: 1304, margenVertical: 1361 };
 const ANCHO_UTIL = PAGINA.ancho - 2 * PAGINA.margenLateral;
 
 // ---------- Texto en línea ----------
@@ -96,13 +96,9 @@ function enLinea(texto, base = {}, opciones = {}) {
 let contadorFiguras = 0;
 let contadorListas = 0;
 
-function titulo(nivel, texto, primeroDeCapitulo) {
+function titulo(nivel, texto) {
   const niveles = { 1: HeadingLevel.HEADING_1, 2: HeadingLevel.HEADING_2, 3: HeadingLevel.HEADING_3 };
-  return new Paragraph({
-    heading: niveles[nivel],
-    pageBreakBefore: nivel === 1 && primeroDeCapitulo,
-    children: [new TextRun(texto)],
-  });
+  return new Paragraph({ heading: niveles[nivel], children: [new TextRun(texto)] });
 }
 
 function parrafo(texto) {
@@ -152,7 +148,7 @@ function bloqueProblema(tituloBloque, lineas) {
   const hijos = [new Paragraph({
     spacing: { after: 100 },
     keepNext: true,
-    children: [new TextRun({ text: tituloBloque, font: F.titulo, size: 22, color: C.ocreOscuro })],
+    children: [new TextRun({ text: tituloBloque, font: F.titulo, size: 22, color: C.ocreOscuro, bold: true })],
   })];
   for (const l of lineas) {
     const m = l.match(/^- \*\*(.+?):\*\*\s*(.*)$/);
@@ -160,7 +156,7 @@ function bloqueProblema(tituloBloque, lineas) {
     hijos.push(new Paragraph({
       spacing: { after: 80 },
       children: [
-        new TextRun({ text: m[1] + "  ", font: F.titulo, size: 19, color: COLOR_ETIQUETA[m[1]] || C.tinta }),
+        new TextRun({ text: m[1] + "  ", font: F.titulo, size: 19, color: COLOR_ETIQUETA[m[1]] || C.tinta, bold: true }),
         ...enLinea(m[2], {}, { tamCodigo: 17 }),
       ],
     }));
@@ -172,7 +168,7 @@ function bloqueNota(tituloBloque, lineas) {
   const hijos = [new Paragraph({
     spacing: { after: 80 },
     keepNext: true,
-    children: [new TextRun({ text: tituloBloque, font: F.titulo, size: 21, color: C.tinta })],
+    children: [new TextRun({ text: tituloBloque, font: F.titulo, size: 21, color: C.tinta, bold: true })],
   })];
   for (const l of lineas) {
     if (l.trim()) hijos.push(new Paragraph({ spacing: { after: 60 }, children: enLinea(l) }));
@@ -291,7 +287,7 @@ function tabla(lineas) {
       children: [new Paragraph({
         spacing: { before: 0, after: 0, line: 264, lineRule: LineRuleType.AUTO },
         children: r === 0
-          ? [new TextRun({ text: celda, font: F.titulo, size: 18, color: "FFFFFF" })]
+          ? [new TextRun({ text: celda, font: F.titulo, size: 18, color: "FFFFFF", bold: true })]
           : enLinea(celda, { size: 19 }, { tamCodigo: 17 }),
       })],
     })),
@@ -335,7 +331,7 @@ function figura(archivo, pie) {
       alignment: AlignmentType.CENTER,
       spacing: { before: 0, after: 280 },
       children: [
-        new TextRun({ text: `Figura ${contadorFiguras}. `, font: F.titulo, size: 17, color: C.tinta }),
+        new TextRun({ text: `Figura ${contadorFiguras}. `, font: F.titulo, size: 17, color: C.tinta, bold: true }),
         new TextRun({ text: pie, font: F.texto, size: 18, italics: true, color: C.gris }),
       ],
     }),
@@ -357,17 +353,17 @@ function codigoArchivo(ruta) {
 
 function convertir(md) {
   const lineas = md.replace(/\r/g, "").split("\n");
-  const bloques = [];
+  const secciones = [];
+  let bloques = [];
   let i = 0;
-  let primerH1 = true;
   while (i < lineas.length) {
     const l = lineas[i];
     if (!l.trim()) { i++; continue; }
     let m;
     if ((m = l.match(/^(#{1,3}) (.+)$/))) {
       const nivel = m[1].length;
-      bloques.push(titulo(nivel, m[2], nivel === 1));
-      if (nivel === 1) primerH1 = false;
+      if (nivel === 1) { bloques = []; secciones.push({ nombre: m[2], bloques }); }
+      bloques.push(titulo(nivel, m[2]));
       i++;
     } else if (l.startsWith("```")) {
       const lenguaje = l.slice(3).trim();
@@ -408,153 +404,175 @@ function convertir(md) {
       bloques.push(parrafo(partes.join(" ")));
     }
   }
-  return bloques;
+  return secciones;
 }
+
 
 // ---------- Portada ----------
 
 function portada() {
-  const etapas = [
-    ["1", "Servidor", "Aiven for PostgreSQL"],
-    ["2", "Cliente", "DBeaver Community"],
-    ["3", "Base de datos", "GClientesJRR"],
-    ["4", "Aplicación", "GestionClientesJRR"],
-  ];
-  const anchoEtapa = Math.floor(ANCHO_UTIL / 4);
-  const anchosEtapas = [anchoEtapa, anchoEtapa, anchoEtapa, ANCHO_UTIL - 3 * anchoEtapa];
+  // Portada diseñada en portada.html y exportada a imagen (portada.png) a tamaño A4.
+  const datos = fs.readFileSync(path.join(__dirname, "portada.png"));
+  return [new Paragraph({
+    spacing: { before: 0, after: 0, line: 240, lineRule: LineRuleType.AUTO },
+    children: [new ImageRun({ type: "png", data: datos, transformation: { width: 793, height: 1121 } })],
+  })];
+}
+
+// ---------- Cabeceras y pies ----------
+
+const ASIGNATURA = "Desarrollo de Interfaces";
+
+// Google Docs no respeta el tabulador derecho en cabeceras y pies: se maquetan con una tabla de dos columnas.
+function filaDosLados(izquierda, derecha, borde) {
   const n = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
-  const recorrido = new Table({
-    width: { size: ANCHO_UTIL, type: WidthType.DXA },
-    columnWidths: anchosEtapas,
-    layout: TableLayoutType.FIXED,
-    borders: { top: n, bottom: n, left: n, right: n, insideHorizontal: n, insideVertical: n },
-    rows: [new TableRow({
-      children: etapas.map(([num, nombre, detalle], k) => new TableCell({
-        width: { size: anchosEtapas[k], type: WidthType.DXA },
-        margins: { top: 160, bottom: 0, left: 40, right: 240 },
-        borders: {
-          top: { style: BorderStyle.SINGLE, size: 24, color: k === 3 ? C.tinta : C.azul },
-          bottom: n, left: n,
-          right: { style: BorderStyle.SINGLE, size: 24, color: "FFFFFF" },
-        },
-        children: [
-          new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: num, font: F.titulo, size: 40, color: C.azul })] }),
-          new Paragraph({ spacing: { after: 20 }, children: [new TextRun({ text: nombre, font: F.titulo, size: 22, color: C.tinta })] }),
-          new Paragraph({ spacing: { after: 0 }, children: [new TextRun({ text: detalle, font: F.texto, size: 18, color: C.gris })] }),
-        ],
-      })),
+  const linea = { style: BorderStyle.SINGLE, size: 4, color: C.linea };
+  const mitad = Math.round(ANCHO_UTIL * 0.62);
+  const anchos = [mitad, ANCHO_UTIL - mitad];
+  const celda = (runs, k) => new TableCell({
+    width: { size: anchos[k], type: WidthType.DXA },
+    margins: { top: borde === "arriba" ? 90 : 0, bottom: borde === "abajo" ? 90 : 0, left: 0, right: 0 },
+    verticalAlign: VerticalAlign.BOTTOM,
+    borders: { top: borde === "arriba" ? linea : n, bottom: borde === "abajo" ? linea : n, left: n, right: n },
+    children: [new Paragraph({
+      alignment: k === 0 ? AlignmentType.LEFT : AlignmentType.RIGHT,
+      spacing: { before: 0, after: 0, line: 240, lineRule: LineRuleType.AUTO },
+      children: runs,
     })],
   });
+  return new Table({
+    width: { size: ANCHO_UTIL, type: WidthType.DXA },
+    columnWidths: anchos,
+    layout: TableLayoutType.FIXED,
+    borders: { top: n, bottom: n, left: n, right: n, insideHorizontal: n, insideVertical: n },
+    rows: [new TableRow({ children: [celda(izquierda, 0), celda(derecha, 1)] })],
+  });
+}
 
+function cabecera(nombreSeccion) {
+  return new Header({
+    children: [
+      filaDosLados(
+        [new TextRun({ text: nombreSeccion, font: F.tituloLigero, size: 16, color: C.tinta, bold: true })],
+        [new TextRun({ text: ASIGNATURA, font: F.tituloLigero, size: 16, color: C.gris })],
+        "abajo",
+      ),
+      new Paragraph({ spacing: { before: 0, after: 0, line: 240, lineRule: LineRuleType.AUTO }, children: [new TextRun({ text: "", size: 8 })] }),
+    ],
+  });
+}
+
+function pie() {
+  return new Footer({
+    children: [
+      filaDosLados(
+        [new TextRun({ text: AUTOR, font: F.tituloLigero, size: 16, color: C.gris })],
+        [new TextRun({ children: [PageNumber.CURRENT], font: F.tituloLigero, size: 18, color: C.tinta, bold: true })],
+        "arriba",
+      ),
+      new Paragraph({ spacing: { before: 0, after: 0, line: 240, lineRule: LineRuleType.AUTO }, children: [new TextRun({ text: "", size: 8 })] }),
+    ],
+  });
+}
+
+// ---------- Índice ----------
+
+function entradasIndice(md) {
+  // Páginas calculadas en una pasada previa (INDICE_JSON); el índice se puede actualizar después.
+  let paginas = {};
+  if (process.env.INDICE_JSON && fs.existsSync(process.env.INDICE_JSON)) {
+    paginas = JSON.parse(fs.readFileSync(process.env.INDICE_JSON, "utf8"));
+  }
+  return md.split("\n")
+    .map((l) => l.match(/^(#{1,2}) (.+)$/))
+    .filter(Boolean)
+    .map((m) => ({ title: m[2], level: m[1].length, page: paginas[m[2]] }));
+}
+
+function indice(md) {
   return [
-    new Paragraph({
-      spacing: { before: 0, after: 120 },
-      children: [new TextRun({ text: "2º DAM", font: F.titulo, size: 22, color: C.azul })],
-    }),
-    new Paragraph({
-      spacing: { after: 0 },
-      children: [new TextRun({ text: "Desarrollo de Interfaces", font: F.tituloLigero, size: 22, color: C.tinta })],
-    }),
-    new Paragraph({
-      spacing: { before: 2400, after: 120 },
-      children: [new TextRun({ text: "Práctica 3", font: F.titulo, size: 32, color: C.azul })],
-    }),
-    new Paragraph({
-      spacing: { before: 0, after: 280, line: 240, lineRule: LineRuleType.AUTO },
-      children: [new TextRun({ text: "Documentación técnica", font: F.titulo, size: 88, color: C.tinta })],
-    }),
-    new Paragraph({
-      spacing: { before: 0, after: 1200, line: 320, lineRule: LineRuleType.AUTO },
-      children: [new TextRun({
-        text: "Instalación, configuración y prueba de un servidor de bases de datos PostgreSQL remoto en Aiven",
-        font: F.texto, size: 30, color: "4A5563",
-      })],
-    }),
-    recorrido,
-    new Paragraph({
-      spacing: { before: 2200, after: 60 },
-      border: { top: { style: BorderStyle.SINGLE, size: 6, color: C.linea, space: 14 } },
-      children: [new TextRun({ text: "Realizado por", font: F.tituloLigero, size: 18, color: C.gris })],
-    }),
-    new Paragraph({
-      spacing: { after: 0 },
-      children: [new TextRun({ text: AUTOR, font: F.titulo, size: 32, color: C.tinta })],
+    new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun("Índice")] }),
+    new TableOfContents("Índice", {
+      hyperlink: true,
+      headingStyleRange: "1-2",
+      cachedEntries: entradasIndice(md),
+      beginDirty: false,
     }),
   ];
 }
 
 // ---------- Documento ----------
 
-function cabecera() {
-  return new Header({
-    children: [new Paragraph({
-      tabStops: [{ type: TabStopType.RIGHT, position: ANCHO_UTIL }],
-      border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: C.linea, space: 6 } },
-      children: [
-        new TextRun({ text: "Práctica 3: Documentación técnica", font: F.tituloLigero, size: 17, color: C.gris }),
-        new TextRun({ text: "\t" + AUTOR, font: F.tituloLigero, size: 17, color: C.gris }),
-      ],
-    })],
-  });
-}
-
-function pie() {
-  return new Footer({
-    children: [new Paragraph({
-      tabStops: [{ type: TabStopType.RIGHT, position: ANCHO_UTIL }],
-      border: { top: { style: BorderStyle.SINGLE, size: 4, color: C.linea, space: 6 } },
-      children: [
-        new TextRun({ text: "PostgreSQL en Aiven: instalación, configuración y prueba", font: F.tituloLigero, size: 17, color: C.gris }),
-        new TextRun({ children: ["\tPágina ", PageNumber.CURRENT, " de ", PageNumber.TOTAL_PAGES], font: F.tituloLigero, size: 17, color: C.gris }),
-      ],
-    })],
-  });
-}
-
-function indice() {
-  return [
-    new Paragraph({
-      spacing: { before: 0, after: 360 },
-      border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: C.azul, space: 8 } },
-      children: [new TextRun({ text: "Índice", font: F.titulo, size: 44, color: C.tinta })],
-    }),
-    new TableOfContents("Índice", { hyperlink: true, headingStyleRange: "1-2" }),
-  ];
+function propiedadesPagina() {
+  return {
+    page: {
+      size: { width: PAGINA.ancho, height: PAGINA.alto },
+      margin: {
+        top: PAGINA.margenVertical, bottom: PAGINA.margenVertical,
+        left: PAGINA.margenLateral, right: PAGINA.margenLateral, header: 680, footer: 680,
+      },
+    },
+  };
 }
 
 function main() {
   const md = fs.readFileSync(path.join(__dirname, "contenido.md"), "utf8");
-  const cuerpo = convertir(md);
+  const secciones = convertir(md);
 
   const doc = new Document({
     creator: AUTOR,
     title: "Práctica 3: Documentación técnica",
     description: "Instalación, configuración y prueba de un servidor PostgreSQL remoto en Aiven",
-    features: { updateFields: true },
     styles: {
       default: {
         document: {
-          run: { font: F.texto, size: 21, color: C.grafito },
-          paragraph: { spacing: { after: 140, line: 300, lineRule: LineRuleType.AUTO } },
+          run: { font: F.texto, size: 20, color: C.grafito },
+          paragraph: { spacing: { after: 150, line: 312, lineRule: LineRuleType.AUTO } },
+        },
+        title: {
+          run: { font: F.titulo, size: 48, color: C.tinta, bold: true },
+          paragraph: {
+            spacing: { before: 0, after: 400 },
+            border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: C.azul, space: 10 } },
+          },
         },
         heading1: {
-          run: { font: F.titulo, size: 44, color: C.tinta, bold: false },
+          run: { font: F.titulo, size: 40, color: "FFFFFF", bold: true },
           paragraph: {
-            spacing: { before: 0, after: 360 },
+            spacing: { before: 0, after: 420, line: 276, lineRule: LineRuleType.AUTO },
             keepNext: true,
             outlineLevel: 0,
-            border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: C.azul, space: 8 } },
+            shading: { type: ShadingType.CLEAR, fill: C.tinta, color: "auto" },
+            border: {
+              top: { style: BorderStyle.SINGLE, size: 4, color: C.tinta, space: 18 },
+              bottom: { style: BorderStyle.SINGLE, size: 4, color: C.tinta, space: 18 },
+              left: { style: BorderStyle.SINGLE, size: 4, color: C.tinta, space: 14 },
+              right: { style: BorderStyle.SINGLE, size: 4, color: C.tinta, space: 14 },
+            },
+            indent: { left: 300, right: 300 },
           },
         },
         heading2: {
-          run: { font: F.titulo, size: 30, color: C.azul, bold: false },
-          paragraph: { spacing: { before: 420, after: 160 }, keepNext: true, outlineLevel: 1 },
+          run: { font: F.titulo, size: 29, color: C.azul, bold: true },
+          paragraph: { spacing: { before: 440, after: 160 }, keepNext: true, outlineLevel: 1 },
         },
         heading3: {
-          run: { font: F.titulo, size: 24, color: C.tinta, bold: false },
+          run: { font: F.titulo, size: 23, color: C.tinta, bold: true },
           paragraph: { spacing: { before: 300, after: 120 }, keepNext: true, outlineLevel: 2 },
         },
       },
+      paragraphStyles: [
+        {
+          id: "TOC1", name: "toc 1", basedOn: "Normal", next: "Normal", quickFormat: true,
+          run: { font: F.titulo, size: 22, color: C.tinta, bold: true },
+          paragraph: { spacing: { before: 160, after: 40 } },
+        },
+        {
+          id: "TOC2", name: "toc 2", basedOn: "Normal", next: "Normal", quickFormat: true,
+          run: { font: F.texto, size: 20, color: C.grafito },
+          paragraph: { spacing: { before: 0, after: 30 }, indent: { left: 360 } },
+        },
+      ],
       characterStyles: [{
         id: "Hyperlink",
         name: "Hyperlink",
@@ -566,7 +584,7 @@ function main() {
         {
           reference: "vineta",
           levels: [{
-            level: 0, format: LevelFormat.BULLET, text: "\u2022", alignment: AlignmentType.LEFT,
+            level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT,
             style: { run: { font: F.texto, color: C.azul }, paragraph: { indent: { left: 380, hanging: 240 } } },
           }],
         },
@@ -574,7 +592,7 @@ function main() {
           reference: "numerada",
           levels: [{
             level: 0, format: LevelFormat.DECIMAL, text: "%1.", alignment: AlignmentType.LEFT,
-            style: { run: { font: F.titulo, color: C.azul }, paragraph: { indent: { left: 400, hanging: 320 } } },
+            style: { run: { font: F.titulo, color: C.azul, bold: true }, paragraph: { indent: { left: 400, hanging: 320 } } },
           }],
         },
       ],
@@ -584,31 +602,29 @@ function main() {
         properties: {
           page: {
             size: { width: PAGINA.ancho, height: PAGINA.alto },
-            margin: { top: PAGINA.margenVertical, bottom: PAGINA.margenVertical, left: PAGINA.margenLateral, right: PAGINA.margenLateral },
+            margin: { top: 0, bottom: 0, left: 0, right: 0, header: 0, footer: 0 },
           },
         },
         children: portada(),
       },
       {
-        properties: {
-          page: {
-            size: { width: PAGINA.ancho, height: PAGINA.alto },
-            margin: {
-              top: PAGINA.margenVertical, bottom: PAGINA.margenVertical,
-              left: PAGINA.margenLateral, right: PAGINA.margenLateral, header: 709, footer: 709,
-            },
-          },
-        },
-        headers: { default: cabecera() },
+        properties: propiedadesPagina(),
+        headers: { default: cabecera("Índice") },
         footers: { default: pie() },
-        children: [...indice(), ...cuerpo],
+        children: indice(md),
       },
+      ...secciones.map((s) => ({
+        properties: propiedadesPagina(),
+        headers: { default: cabecera(s.nombre) },
+        footers: { default: pie() },
+        children: s.bloques,
+      })),
     ],
   });
 
   return Packer.toBuffer(doc).then((buf) => {
     fs.writeFileSync(SALIDA, buf);
-    console.log(`Generado ${SALIDA} (${contadorFiguras} figuras)`);
+    console.log(`Generado ${SALIDA} (${contadorFiguras} figuras, ${secciones.length} secciones)`);
   });
 }
 
