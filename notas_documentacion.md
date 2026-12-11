@@ -86,7 +86,15 @@ Al pulsar **"Probar conexión..."** por primera vez, DBeaver avisa de que faltan
 
 `[📸 T1_05_error_autenticacion.png]`
 
-**Problema 3:** _(pendiente)_
+**Problema 3: la base de datos no existe**
+
+- **Error:** `FATAL: database "postgres" does not exist`
+- **Causa:** las credenciales ya son correctas y el servidor acepta la autenticación, pero DBeaver intenta abrir la base de datos por defecto de PostgreSQL (`postgres`). En Aiven no existe: la base de datos inicial se llama **`defaultdb`**.
+- **Solución:** indicar `defaultdb` en el campo *Base de datos*.
+
+`[📸 T1_06_error_base_datos.png]`
+
+_(pendiente: resultado con `defaultdb`)_
 
 ---
 
