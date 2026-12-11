@@ -119,7 +119,7 @@ function sinBordes() {
   return { top: n, bottom: n, left: n, right: n };
 }
 
-function caja(hijos, { colorBorde, fondo, grosor = 24 }) {
+function caja(hijos, { colorBorde, fondo, grosor = 24, margenes = { top: 150, bottom: 110, left: 260, right: 220 } }) {
   const n = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
   return new Table({
     width: { size: ANCHO_UTIL, type: WidthType.DXA },
@@ -130,7 +130,7 @@ function caja(hijos, { colorBorde, fondo, grosor = 24 }) {
       children: [new TableCell({
         width: { size: ANCHO_UTIL, type: WidthType.DXA },
         shading: { type: ShadingType.CLEAR, fill: fondo, color: "auto" },
-        margins: { top: 150, bottom: 110, left: 260, right: 220 },
+        margins: margenes,
         borders: { top: n, bottom: n, right: n, left: { style: BorderStyle.SINGLE, size: grosor, color: colorBorde } },
         children: hijos,
       })],
@@ -182,9 +182,9 @@ const PALABRAS = {
   sql: new Set(["CREATE", "DATABASE", "TABLE", "PRIMARY", "KEY", "CHECK", "NOT", "NULL", "INSERT", "INTO",
     "VALUES", "SELECT", "FROM", "WHERE", "ORDER", "BY", "UPDATE", "SET", "DELETE", "CHAR", "VARCHAR"]),
   csharp: new Set(["using", "namespace", "public", "private", "const", "string", "class", "async", "await",
-    "var", "new", "return", "while", "if", "int", "null", "get", "set"]),
+    "var", "new", "return", "while", "if", "int", "null", "get", "set", "value"]),
 };
-const TIPOS = new Set(["Task", "List", "Cliente", "NpgsqlConnection", "NpgsqlCommand", "GestorClientesBD"]);
+const TIPOS = new Set(["Task", "List", "Cliente", "NpgsqlConnection", "NpgsqlCommand", "NpgsqlDataReader", "GestorClientesBD"]);
 
 function tokens(linea, lenguaje) {
   const res = [];
@@ -223,7 +223,7 @@ function tokens(linea, lenguaje) {
 
 const NOMBRE_LENGUAJE = { sql: "SQL", csharp: "C#", xml: "XML" };
 
-function bloqueCodigo(lineas, lenguaje) {
+function bloqueCodigo(lineas, lenguaje, tam = 17) {
   const hijos = [];
   if (NOMBRE_LENGUAJE[lenguaje]) {
     hijos.push(new Paragraph({
@@ -234,13 +234,14 @@ function bloqueCodigo(lineas, lenguaje) {
   }
   for (const linea of lineas) {
     const runs = linea.length === 0
-      ? [new TextRun({ text: " ", font: F.codigo, size: 17 })]
+      ? [new TextRun({ text: " ", font: F.codigo, size: tam })]
       : tokens(linea, lenguaje).map(([t, color, cursiva, negrita]) => new TextRun({
-        text: t, font: F.codigo, size: 17, color: color || C.grafito, italics: !!cursiva, bold: !!negrita,
+        text: t, font: F.codigo, size: tam, color: color || C.grafito, italics: !!cursiva, bold: !!negrita,
       }));
     hijos.push(new Paragraph({ spacing: { before: 0, after: 0, line: 250, lineRule: LineRuleType.AUTO }, children: runs }));
   }
-  return [caja(hijos, { colorBorde: "9DB3C8", fondo: C.codigoFondo, grosor: 16 }), espacio()];
+  const margenes = tam < 17 ? { top: 150, bottom: 110, left: 160, right: 80 } : undefined;
+  return [caja(hijos, { colorBorde: "9DB3C8", fondo: C.codigoFondo, grosor: 16, margenes }), espacio()];
 }
 
 // ---------- Tablas ----------
@@ -346,7 +347,8 @@ function codigoArchivo(ruta) {
     .filter((l) => !/^\s*\/\/ (Sustituir TU_CONTRASEÑA|\(no subirla)/.test(l))
     .map((l) => l.replace("TU_CONTRASEÑA", "********"));
   while (lineas.length && lineas[lineas.length - 1] === "") lineas.pop();
-  return bloqueCodigo(lineas, "csharp");
+  // El anexo va a 7 pt para que las líneas más largas (unos 105 caracteres) no se partan
+  return bloqueCodigo(lineas, "csharp", 14);
 }
 
 // ---------- Conversión del Markdown ----------

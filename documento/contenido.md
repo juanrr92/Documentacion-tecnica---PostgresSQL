@@ -322,12 +322,31 @@ El código completo de `GestorClientesBD` está en el Anexo A.
 
 ### Clase Cliente
 
+Cada columna tiene su atributo privado y su propiedad con `get` y `set`:
+
 ```csharp
 public class Cliente
 {
-    public string DNI { get; set; } = "";
-    public string Nombre { get; set; } = "";
-    public string Apellidos { get; set; } = "";
+    // ATRIBUTOS
+    private string _dni = "";
+    private string _nombre = "";
+    private string _apellidos = "";
+
+    // PROPIEDADES
+    // El DataGridView genera sus columnas a partir de estas propiedades, en este orden
+    public string DNI
+    {
+        get
+        {
+            return _dni;
+        }
+        set
+        {
+            _dni = value;
+        }
+    }
+
+    // Nombre y Apellidos siguen el mismo esquema con _nombre y _apellidos
 }
 ```
 
@@ -336,7 +355,8 @@ public class Cliente
 Configuro la conexión con los mismos parámetros que en DBeaver (apartado 2.4), pero apuntando a la base de datos `GClientesJRR`:
 
 ```csharp
-private const string CadenaConexion =
+// CONSTANTES
+const string CADENA_CONEXION =
     "Host=pg-juanrr-juanruizramirez92-a65f.b.aivencloud.com;" +
     "Port=12446;" +
     "Database=GClientesJRR;" +
@@ -361,23 +381,27 @@ private const string CadenaConexion =
 Método de lectura de todos los clientes:
 
 ```csharp
+// Devuelve todos los clientes de la tabla, ordenados por apellidos y nombre
 public async Task<List<Cliente>> ObtenerClientesAsync()
 {
-    var clientes = new List<Cliente>();
+    List<Cliente> clientes = new List<Cliente>();
 
-    await using var conexion = new NpgsqlConnection(CadenaConexion);
+    await using NpgsqlConnection conexion = new NpgsqlConnection(CADENA_CONEXION);
     await conexion.OpenAsync();
 
-    await using var comando = new NpgsqlCommand(
+    // Los identificadores van entre comillas porque se crearon con mayúsculas
+    await using NpgsqlCommand comando = new NpgsqlCommand(
         "SELECT \"DNI\", \"Nombre\", \"Apellidos\" FROM \"ClientesJRR\" " +
         "ORDER BY \"Apellidos\", \"Nombre\"",
         conexion);
-    await using var lector = await comando.ExecuteReaderAsync();
+    await using NpgsqlDataReader lector = await comando.ExecuteReaderAsync();
 
+    // Se recorre el resultado fila a fila y se crea un Cliente por cada una
     while (await lector.ReadAsync())
     {
         clientes.Add(new Cliente
         {
+            // CHAR(9) rellena con espacios: se recortan
             DNI = lector.GetString(0).Trim(),
             Nombre = lector.GetString(1),
             Apellidos = lector.GetString(2)
@@ -391,15 +415,18 @@ public async Task<List<Cliente>> ObtenerClientesAsync()
 Método de inserción, con parámetros:
 
 ```csharp
+// Inserta un cliente nuevo y devuelve el número de filas insertadas
 public async Task<int> InsertarClienteAsync(Cliente cliente)
 {
-    await using var conexion = new NpgsqlConnection(CadenaConexion);
+    await using NpgsqlConnection conexion = new NpgsqlConnection(CADENA_CONEXION);
     await conexion.OpenAsync();
 
-    await using var comando = new NpgsqlCommand(
+    await using NpgsqlCommand comando = new NpgsqlCommand(
         "INSERT INTO \"ClientesJRR\" (\"DNI\", \"Nombre\", \"Apellidos\") " +
         "VALUES (@dni, @nombre, @apellidos)",
         conexion);
+
+    // Valores de los parámetros de la sentencia
     comando.Parameters.AddWithValue("dni", cliente.DNI);
     comando.Parameters.AddWithValue("nombre", cliente.Nombre);
     comando.Parameters.AddWithValue("apellidos", cliente.Apellidos);
@@ -444,7 +471,7 @@ El código de `FrmGestionClientes.cs` no contiene SQL: uso siempre los métodos 
 
 - **Al abrir la ventana** (`FrmGestionClientes_Load`) pruebo la conexión con `ProbarConexionAsync()`, cargo los clientes con `ObtenerClientesAsync()` y los muestro en el `DataGridView` asignando la lista a su propiedad `DataSource`. Las columnas se generan solas a partir de las propiedades de la clase `Cliente`.
 - **Al seleccionar una fila** se rellenan los campos con los datos de ese cliente.
-- **Añadir y Modificar** validan antes los datos: el DNI debe tener 8 números y una letra, y el nombre y los apellidos son obligatorios. Así aplico en la interfaz las mismas reglas que impone la tabla.
+- **Añadir y Modificar** validan antes los datos: el DNI debe tener 8 números y una letra, y el nombre y los apellidos son obligatorios. El formato del DNI lo comprueba el método `DniValido`, que recorre el DNI carácter a carácter con las constantes `TAM_DNI` y `NUM_DIGITOS`. Así aplico en la interfaz las mismas reglas que impone la tabla.
 - **Eliminar** pide confirmación antes de borrar.
 - **Tratamiento de errores:** todas las operaciones pasan por el método `EjecutarAsync`. Mientras espera la respuesta de Aiven muestra el cursor de espera y desactiva los botones, y si algo falla muestra el error en un mensaje en lugar de cerrar la aplicación. Identifico los errores de PostgreSQL por su código `SqlState`: `23505` (*unique violation*, DNI repetido) y `23514` (*check violation*, formato de DNI no válido).
 
