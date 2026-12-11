@@ -203,7 +203,29 @@ Al actualizar el navegador (`F5` sobre *Bases de Datos*), la nueva base de datos
 
 `[📸 T3_04_base_datos_creada.png]`
 
-_(pendiente: tabla `ClientesJRR`, 5 clientes)_
+### 3.2 Creación de la tabla `ClientesJRR`
+
+Se selecciona `GClientesJRR` en el navegador y se abre un script nuevo (`Ctrl + ]`). En la barra de herramientas debe aparecer **`public@GClientesJRR`**, lo que confirma que el editor trabaja sobre la nueva base de datos (esquema `public`) y no sobre `defaultdb`.
+
+```sql
+CREATE TABLE "ClientesJRR" (
+    "DNI"       CHAR(9)     PRIMARY KEY CHECK ("DNI" ~ '^[0-9]{8}[A-Z]$'),
+    "Nombre"    VARCHAR(20) NOT NULL,
+    "Apellidos" VARCHAR(40) NOT NULL
+);
+```
+
+| Campo | Tipo | Restricciones | Descripción |
+|---|---|---|---|
+| `DNI` | `CHAR(9)` | `PRIMARY KEY`, `CHECK` | DNI del cliente. La clave primaria lo hace obligatorio y único. El `CHECK` con la expresión regular `^[0-9]{8}[A-Z]$` obliga a que tenga 8 números y una letra mayúscula. |
+| `Nombre` | `VARCHAR(20)` | `NOT NULL` | Nombre del cliente, máximo 20 caracteres, obligatorio. |
+| `Apellidos` | `VARCHAR(40)` | `NOT NULL` | Apellidos del cliente, máximo 40 caracteres, obligatorio. |
+
+La sentencia se ejecuta sin errores (0,077 s).
+
+`[📸 T3_05_crear_tabla.png]`
+
+_(pendiente: estructura de la tabla, 5 clientes)_
 
 ---
 
