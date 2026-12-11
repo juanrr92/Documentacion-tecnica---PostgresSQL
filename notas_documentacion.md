@@ -1,7 +1,8 @@
 # Práctica 3: Documentación Técnica — Notas para el documento
 
 > Borrador de contenido para trasladar al documento de Google Docs.
-> `[📸 archivo.png]` indica dónde va cada captura.
+> `[📸 archivo.png]` indica dónde va cada captura. Todas están en la carpeta `capturas/`.
+> `[⚠️ ...]` marca capturas que faltan (opcionales: el apartado se entiende con el texto).
 
 ---
 
@@ -9,9 +10,9 @@
 
 | Tarea | Estado |
 |---|---|
-| 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_07) |
-| 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
-| 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_07) |
+| 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_08) |
+| 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04; falta la del instalador, opcional) |
+| 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06; faltan las de los 2 errores, opcionales) |
 | 4. Aplicación `GestionClientesJRR` | ⏳ Pendiente |
 | Documento final en Google Docs | ⏳ Pendiente |
 
@@ -77,6 +78,16 @@ También se ofrece una **Service URI** que reúne todos los parámetros en una s
 
 `[📸 T1_02_datos_instancia.png]`
 
+Más abajo, en la misma página del servicio, se muestran otros detalles de la instancia:
+
+- **Service plan usage:** uso de memoria (63 %) y de almacenamiento (2,2 % de 1 GB) en la última hora.
+- **Backups and forking:** al arrancar se hace una copia de seguridad inicial para recuperación ante desastres.
+- **Maintenance:** versión PostgreSQL 18.7, con fin de soporte (*End of life*) el 7 de noviembre de 2030. Las tareas de mantenimiento se hacen los domingos a partir de las 05:53 UTC.
+- **Cloud and network:** Aiven ha asignado el proveedor **DigitalOcean** en la región **ams** (Ámsterdam), con despliegue en **Internet pública**. La **lista de IP permitidas** (*IP address allowlist*) está en **"Open to all"**: se aceptan conexiones desde cualquier dirección IP, por lo que no hace falta configurar nada en la instancia para conectarse desde el cliente. Aiven lo marca con un aviso ⚠️, porque en un entorno real conviene limitarla a las IP desde las que se va a trabajar.
+- **Read replica:** las réplicas de lectura no están disponibles en el plan gratuito.
+
+`[📸 T1_03_detalles_instancia.png]`
+
 ### 1.2 Conexión con el cliente sin configurar
 
 En este apartado se intenta conectar al servidor con el cliente elegido en el punto 2 (**DBeaver**) sin ajustar la configuración: se indica solo el host del servidor y se dejan los valores por defecto del controlador.
@@ -88,7 +99,7 @@ Se crea una conexión nueva (icono del enchufe con "+" → **PostgreSQL** → *S
 - Usuario: `postgres`
 - Contraseña: vacía
 
-`[📸 T1_03_conexion_sin_configurar.png]`
+`[📸 T1_04_conexion_sin_configurar.png]`
 
 Al pulsar **"Probar conexión..."** por primera vez, DBeaver avisa de que faltan los archivos del **controlador JDBC de PostgreSQL** y ofrece descargarlos. Se aceptan y se descargan solos desde el repositorio de Maven. Este paso solo hace falta la primera vez que se conecta a un SGBD de este tipo.
 
@@ -100,7 +111,7 @@ Al pulsar **"Probar conexión..."** por primera vez, DBeaver avisa de que faltan
 - **Causa:** DBeaver usa el puerto por defecto de PostgreSQL (`5432`), pero Aiven no lo usa: cada servicio tiene un puerto propio, en este caso `12446`. El servidor no responde en el 5432 y la conexión agota el tiempo de espera.
 - **Solución:** indicar el puerto que muestra Aiven en *Connection information* (`12446`).
 
-`[📸 T1_04_error_timeout.png]`
+`[📸 T1_05_error_timeout.png]`
 
 **Problema 2: autenticación SCRAM sin contraseña**
 
@@ -108,7 +119,7 @@ Al pulsar **"Probar conexión..."** por primera vez, DBeaver avisa de que faltan
 - **Causa:** con el puerto correcto el servidor ya responde, pero exige autenticación **SCRAM-SHA-256** (el método de contraseña cifrada que usa PostgreSQL por defecto) y no se ha enviado contraseña. Además, el usuario por defecto `postgres` no es el que crea Aiven.
 - **Solución:** usar las credenciales que indica Aiven en *Connection information*: usuario `avnadmin` y su contraseña.
 
-`[📸 T1_05_error_autenticacion.png]`
+`[📸 T1_06_error_autenticacion.png]`
 
 **Problema 3: la base de datos no existe**
 
@@ -116,13 +127,13 @@ Al pulsar **"Probar conexión..."** por primera vez, DBeaver avisa de que faltan
 - **Causa:** las credenciales ya son correctas y el servidor acepta la autenticación, pero DBeaver intenta abrir la base de datos por defecto de PostgreSQL (`postgres`). En Aiven no existe: la base de datos inicial se llama **`defaultdb`**.
 - **Solución:** indicar `defaultdb` en el campo *Base de datos*.
 
-`[📸 T1_06_error_base_datos.png]`
+`[📸 T1_07_error_base_datos.png]`
 
 #### Resultado
 
 Con el puerto `12446`, el usuario `avnadmin`, su contraseña y la base de datos `defaultdb`, la conexión funciona (1572 ms). El servidor responde con **PostgreSQL 18.7** sobre Linux x86_64 y DBeaver usa el controlador **PostgreSQL JDBC Driver 42.7.14**.
 
-`[📸 T1_07_conexion_correcta.png]`
+`[📸 T1_08_conexion_correcta.png]`
 
 **Conclusión:** de los parámetros por defecto del cliente, tres no coinciden con los de Aiven: el **puerto**, las **credenciales** y la **base de datos**. Hay que tomarlos siempre del apartado *Connection information* del servicio.
 
@@ -150,13 +161,13 @@ Se ha elegido **DBeaver Community** porque es gratuito, multiplataforma, admite 
 1. Se descarga el instalador de **DBeaver Community** para Windows desde https://dbeaver.io/download/
 2. Se ejecuta el instalador y se dejan las opciones por defecto.
 
-`[📸 T2_01_instalacion_dbeaver.png]`
+`[⚠️ Falta captura del instalador de DBeaver (opcional)]`
 
 La primera vez que se abre, DBeaver pregunta si se quiere crear una base de datos de ejemplo. Se responde que no.
 
 ### 2.3 Aspectos principales de la interfaz
 
-`[📸 T2_02_interfaz_dbeaver.png]`
+`[📸 T2_01_interfaz_dbeaver.png]`
 
 - **Barra de menús y barra de herramientas** (arriba). Desde ahí se crean conexiones (icono del enchufe con "+"), se abre el editor SQL y se confirman o deshacen transacciones.
 - **Database Navigator** (panel izquierdo). Muestra en árbol las conexiones, bases de datos, esquemas, tablas y demás objetos.
@@ -179,9 +190,13 @@ A partir de los problemas del apartado 1.2, la conexión definitiva se configura
 
 Además, con el botón **"+ SSH, SSL, ..."** se añade la pestaña **SSL** y se establece el **Modo SSL** en `require`, el mismo que indica Aiven. Así el cliente solo acepta conexiones cifradas, en lugar del `prefer` por defecto, que permitiría conectar sin cifrar si el servidor no ofreciera SSL. Los certificados son opcionales: Aiven no pide certificado de cliente, y el certificado de CA solo hace falta con los modos `verify-ca` o `verify-full`, que además comprueban la identidad del servidor.
 
-`[📸 T2_03_configuracion_ssl.png]`
+`[📸 T2_02_configuracion_ssl.png]`
 
-Tras comprobarla con **"Probar conexión..."** se pulsa **Finalizar**. La conexión aparece en el *Database Navigator*, desde donde se recorre su estructura: conexión → `defaultdb` → Esquemas → `public`.
+Al pulsar **"Probar conexión..."** con SSL en modo `require`, la conexión se establece correctamente (1175 ms) con el mismo servidor (PostgreSQL 18.7) y el mismo controlador (PostgreSQL JDBC Driver 42.7.14).
+
+`[📸 T2_03_conexion_ssl_correcta.png]`
+
+Después se pulsa **Finalizar**. La conexión aparece en el *Database Navigator*, desde donde se recorre su estructura: conexión → *Bases de Datos* → `defaultdb`.
 
 `[📸 T2_04_conexion_navegador.png]`
 
@@ -201,7 +216,7 @@ Primero se intenta crear desde el asistente de DBeaver (clic derecho en **Bases 
 - **Causa:** por defecto la conexión trabaja solo con la base de datos indicada al configurarla (`defaultdb`).
 - **Solución:** clic derecho en la conexión → **Editar conexión** (`F4`) → pestaña **General** → marcar **"Mostrar todas las bases de datos"**.
 
-`[📸 T3_01_error_multiples_bd.png]`
+`[⚠️ Falta captura del error (opcional)]`
 
 **Problema 2: permiso denegado sobre el tablespace**
 
@@ -209,7 +224,9 @@ Primero se intenta crear desde el asistente de DBeaver (clic derecho en **Bases 
 - **Causa:** el asistente de DBeaver genera la sentencia `CREATE DATABASE` indicando de forma explícita el *tablespace* `pg_default`. En Aiven el usuario `avnadmin` no es superusuario, por seguridad del servicio gestionado, y no tiene permiso para indicar *tablespaces* de forma explícita.
 - **Solución:** crear la base de datos con una sentencia SQL sin la cláusula `TABLESPACE`. Así se usa el *tablespace* por defecto sin pedir permisos especiales.
 
-`[📸 T3_02_error_tablespace.png]`
+`[📸 T3_01_asistente_crear_bd.png]` (en el asistente se ve el campo *Espacio de tablas* con `pg_default`, que es lo que provoca el error)
+
+`[⚠️ Falta captura del mensaje de error (opcional)]`
 
 **Creación mediante SQL**
 
@@ -221,11 +238,11 @@ CREATE DATABASE "GClientesJRR";
 
 El panel *Estadísticas* confirma que la sentencia se ha ejecutado sin errores (0,37 s). El modo de transacción está en **Auto** (*auto-commit*), necesario porque `CREATE DATABASE` no se puede ejecutar dentro de una transacción.
 
-`[📸 T3_03_crear_base_datos_sql.png]`
+`[📸 T3_02_crear_base_datos_sql.png]`
 
 Al actualizar el navegador (`F5` sobre *Bases de Datos*), la nueva base de datos `GClientesJRR` aparece junto a `defaultdb` y `_aiven`. Esta última es una base de datos interna que Aiven usa para gestionar el servicio y no debe modificarse.
 
-`[📸 T3_04_base_datos_creada.png]`
+`[📸 T3_03_base_datos_creada.png]`
 
 ### 3.2 Creación de la tabla `ClientesJRR`
 
@@ -247,11 +264,11 @@ CREATE TABLE "ClientesJRR" (
 
 La sentencia se ejecuta sin errores (0,077 s).
 
-`[📸 T3_05_crear_tabla.png]`
+`[📸 T3_04_crear_tabla.png]`
 
 En el navegador se comprueba la estructura de la tabla en `GClientesJRR → Esquemas → public → Tablas → ClientesJRR → Columnas`. Aparecen sus tres columnas: `DNI (bpchar(9))`, `Nombre (varchar(20))` y `Apellidos (varchar(40))`. `bpchar` (*blank-padded char*) es el nombre interno de PostgreSQL para `CHAR`: rellena con espacios hasta la longitud fija.
 
-`[📸 T3_06_estructura_tabla.png]`
+`[📸 T3_05_estructura_tabla.png]`
 
 ### 3.3 Inserción de clientes
 
@@ -273,7 +290,7 @@ Los DNI son ficticios, pero con la letra de control correcta.
 
 Como hay dos sentencias, el script se ejecuta completo con **`Alt + X`** en lugar de `Ctrl + Enter`, que ejecuta solo la sentencia donde está el cursor. DBeaver muestra el resultado de cada sentencia en una pestaña: *Estadísticas 1* para el `INSERT` y *ClientesJRR 1* con los datos del `SELECT`.
 
-`[📸 T3_07_insercion_clientes.png]`
+`[📸 T3_06_insercion_clientes.png]`
 
 ---
 
