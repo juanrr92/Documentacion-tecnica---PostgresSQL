@@ -13,7 +13,7 @@
 | 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
 | 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06) |
 | 4. Aplicación `GestionClientesJRR` | ✅ Completa (capturas T4_01 a T4_06; código en `GestionClientesJRR/`) |
-| Documento final en Google Docs | ⏳ Pendiente |
+| Documento final en Word | ✅ `documento/Practica3_Documentacion_Tecnica_JRR.docx` |
 
 **Siguiente paso (Tarea 4):**
 - Lenguaje: **C#** en **Visual Studio Community** (.NET)
