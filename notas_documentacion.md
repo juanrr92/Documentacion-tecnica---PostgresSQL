@@ -12,7 +12,7 @@
 | 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_08) |
 | 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
 | 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06) |
-| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 a T4_03 hechas; API y formulario escritos en GestionClientesJRR/; siguiente: pegar Form1.cs y Form1.Designer.cs, capturas T4_04 y T4_05) |
+| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 a T4_03 hechas; API y formulario escritos en GestionClientesJRR/; siguiente: renombrar Form1 a FrmGestionClientes en Visual Studio, pegar FrmGestionClientes.cs y FrmGestionClientes.Designer.cs, capturas T4_04 y T4_05) |
 | Documento final en Google Docs | ⏳ Pendiente |
 
 **Siguiente paso (Tarea 4):**
@@ -429,7 +429,9 @@ public async Task<int> InsertarClienteAsync(Cliente cliente)
 
 ### 4.4 Diseño del formulario
 
-El formulario principal (`Form1`) muestra el contenido de la tabla y permite gestionarlo. Su diseño está en `Form1.Designer.cs` y se puede editar desde el diseñador visual de Visual Studio.
+El formulario que crea la plantilla se llama `Form1`. Para que el nombre sea descriptivo se renombra a **`FrmGestionClientes`** (prefijo `Frm` de formulario): en el Explorador de soluciones, clic derecho en `Form1.cs` → **Cambiar nombre** → `FrmGestionClientes.cs`. Visual Studio pregunta si quiere cambiar también el nombre de la clase y de todas sus referencias; se responde **Sí**, y así se actualizan `FrmGestionClientes.Designer.cs` y `Program.cs` (`Application.Run(new FrmGestionClientes())`).
+
+El formulario muestra el contenido de la tabla y permite gestionarlo. Su diseño está en `FrmGestionClientes.Designer.cs` y se puede editar desde el diseñador visual de Visual Studio.
 
 | Control | Nombre | Función |
 |---|---|---|
@@ -449,9 +451,9 @@ El formulario principal (`Form1`) muestra el contenido de la tabla y permite ges
 
 ### 4.5 Lógica del formulario
 
-El código de `Form1.cs` no contiene SQL: usa siempre los métodos de `GestorClientesBD` (apartado 4.3).
+El código de `FrmGestionClientes.cs` no contiene SQL: usa siempre los métodos de `GestorClientesBD` (apartado 4.3).
 
-- **Al abrir la ventana** (`Form1_Load`) se prueba la conexión con `ProbarConexionAsync()`, se cargan los clientes con `ObtenerClientesAsync()` y se muestran en el `DataGridView` asignando la lista a su propiedad `DataSource`. Las columnas se generan solas a partir de las propiedades de la clase `Cliente`.
+- **Al abrir la ventana** (`FrmGestionClientes_Load`) se prueba la conexión con `ProbarConexionAsync()`, se cargan los clientes con `ObtenerClientesAsync()` y se muestran en el `DataGridView` asignando la lista a su propiedad `DataSource`. Las columnas se generan solas a partir de las propiedades de la clase `Cliente`.
 - **Al seleccionar una fila** se rellenan los campos con los datos de ese cliente.
 - **Añadir y Modificar** validan antes los datos: el DNI debe tener 8 números y una letra, y el nombre y los apellidos son obligatorios. Así se aplican en la interfaz las mismas reglas que impone la tabla.
 - **Eliminar** pide confirmación antes de borrar.

@@ -3,16 +3,16 @@ using Npgsql;
 
 namespace GestionClientesJRR
 {
-    public partial class Form1 : Form
+    public partial class FrmGestionClientes : Form
     {
         private readonly GestorClientesBD gestor = new GestorClientesBD();
 
-        public Form1()
+        public FrmGestionClientes()
         {
             InitializeComponent();
         }
 
-        private async void Form1_Load(object sender, EventArgs e)
+        private async void FrmGestionClientes_Load(object sender, EventArgs e)
         {
             await EjecutarAsync(async () =>
             {

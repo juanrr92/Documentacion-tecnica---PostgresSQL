@@ -1,6 +1,6 @@
 namespace GestionClientesJRR
 {
-    partial class Form1
+    partial class FrmGestionClientes
     {
         private System.ComponentModel.IContainer components = null;
 
@@ -184,7 +184,7 @@ namespace GestionClientesJRR
             lblEstado.Size = new Size(76, 17);
             lblEstado.Text = "Sin conectar";
             //
-            // Form1
+            // FrmGestionClientes
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -198,10 +198,10 @@ namespace GestionClientesJRR
             Controls.Add(btnLimpiar);
             Controls.Add(stsEstado);
             MinimumSize = new Size(700, 500);
-            Name = "Form1";
+            Name = "FrmGestionClientes";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "GestionClientesJRR - Gestión de Clientes";
-            Load += Form1_Load;
+            Load += FrmGestionClientes_Load;
             ((System.ComponentModel.ISupportInitialize)dgvClientes).EndInit();
             grpCliente.ResumeLayout(false);
             grpCliente.PerformLayout();
