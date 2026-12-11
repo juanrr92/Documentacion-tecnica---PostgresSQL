@@ -4,7 +4,8 @@ namespace GestionClientesJRR
 {
     public class GestorClientesBD
     {
-        // Sustituir TU_CONTRASEÑA por la contraseña de Aiven (no subirla al repositorio ni mostrarla en capturas)
+        // Sustituir TU_CONTRASEÑA por la contraseña de Aiven
+        // (no subirla al repositorio ni mostrarla en capturas)
         private const string CadenaConexion =
             "Host=pg-juanrr-juanruizramirez92-a65f.b.aivencloud.com;" +
             "Port=12446;" +
@@ -17,7 +18,8 @@ namespace GestionClientesJRR
         {
             await using var conexion = new NpgsqlConnection(CadenaConexion);
             await conexion.OpenAsync();
-            return $"PostgreSQL {conexion.PostgreSqlVersion} - BD {conexion.Database}";
+            return $"PostgreSQL {conexion.PostgreSqlVersion} - " +
+                   $"BD {conexion.Database}";
         }
 
         public async Task<List<Cliente>> ObtenerClientesAsync()
@@ -28,7 +30,8 @@ namespace GestionClientesJRR
             await conexion.OpenAsync();
 
             await using var comando = new NpgsqlCommand(
-                "SELECT \"DNI\", \"Nombre\", \"Apellidos\" FROM \"ClientesJRR\" ORDER BY \"Apellidos\", \"Nombre\"",
+                "SELECT \"DNI\", \"Nombre\", \"Apellidos\" FROM \"ClientesJRR\" " +
+                "ORDER BY \"Apellidos\", \"Nombre\"",
                 conexion);
             await using var lector = await comando.ExecuteReaderAsync();
 
@@ -51,7 +54,8 @@ namespace GestionClientesJRR
             await conexion.OpenAsync();
 
             await using var comando = new NpgsqlCommand(
-                "SELECT \"DNI\", \"Nombre\", \"Apellidos\" FROM \"ClientesJRR\" WHERE \"DNI\" = @dni",
+                "SELECT \"DNI\", \"Nombre\", \"Apellidos\" FROM \"ClientesJRR\" " +
+                "WHERE \"DNI\" = @dni",
                 conexion);
             comando.Parameters.AddWithValue("dni", dni);
             await using var lector = await comando.ExecuteReaderAsync();
@@ -73,7 +77,8 @@ namespace GestionClientesJRR
             await conexion.OpenAsync();
 
             await using var comando = new NpgsqlCommand(
-                "INSERT INTO \"ClientesJRR\" (\"DNI\", \"Nombre\", \"Apellidos\") VALUES (@dni, @nombre, @apellidos)",
+                "INSERT INTO \"ClientesJRR\" (\"DNI\", \"Nombre\", \"Apellidos\") " +
+                "VALUES (@dni, @nombre, @apellidos)",
                 conexion);
             comando.Parameters.AddWithValue("dni", cliente.DNI);
             comando.Parameters.AddWithValue("nombre", cliente.Nombre);
@@ -88,7 +93,9 @@ namespace GestionClientesJRR
             await conexion.OpenAsync();
 
             await using var comando = new NpgsqlCommand(
-                "UPDATE \"ClientesJRR\" SET \"Nombre\" = @nombre, \"Apellidos\" = @apellidos WHERE \"DNI\" = @dni",
+                "UPDATE \"ClientesJRR\" " +
+                "SET \"Nombre\" = @nombre, \"Apellidos\" = @apellidos " +
+                "WHERE \"DNI\" = @dni",
                 conexion);
             comando.Parameters.AddWithValue("dni", cliente.DNI);
             comando.Parameters.AddWithValue("nombre", cliente.Nombre);
