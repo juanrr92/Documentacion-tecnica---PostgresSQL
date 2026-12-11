@@ -12,7 +12,7 @@
 | 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_08) |
 | 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
 | 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06) |
-| 4. Aplicación `GestionClientesJRR` | ⏳ Pendiente |
+| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 hecha; siguiente: instalar Npgsql) |
 | Documento final en Google Docs | ⏳ Pendiente |
 
 **Siguiente paso (Tarea 4):**
@@ -289,7 +289,17 @@ Como hay dos sentencias, el script se ejecuta completo con **`Alt + X`** en luga
 
 ## 4. Creación de una aplicación de prueba
 
-_(pendiente: aplicación `GestionClientesJRR`)_
+### 4.1 Creación del proyecto
+
+La aplicación de prueba se desarrolla en **C#** con **Visual Studio Community 2026**, como proyecto de tipo **Aplicación de Windows Forms** sobre **.NET 10** (versión con soporte a largo plazo). Windows Forms permite crear interfaces de escritorio arrastrando controles y ofrece el control `DataGridView`, que muestra datos en forma de tabla.
+
+Para que aparezca la plantilla *Aplicación de Windows Forms* hace falta la carga de trabajo **"Desarrollo de escritorio de .NET"**. Si no está, se añade desde **Visual Studio Installer** → *Visual Studio Community 2026* → **Modificar** → *Cargas de trabajo*.
+
+En Visual Studio: **Crear un proyecto** → **Aplicación de Windows Forms** (C#; no la variante *.NET Framework*) → nombre **`GestionClientesJRR`** → framework **.NET 10.0** → **Crear**. Se abre el diseñador con el formulario vacío `Form1`.
+
+`[📸 T4_01_proyecto_creado.png]`
+
+_(pendiente: instalación de Npgsql, API de gestión, formulario y pruebas)_
 
 ---
 
