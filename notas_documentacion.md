@@ -94,7 +94,15 @@ Al pulsar **"Probar conexión..."** por primera vez, DBeaver avisa de que faltan
 
 `[📸 T1_06_error_base_datos.png]`
 
-_(pendiente: resultado con `defaultdb`)_
+#### Resultado
+
+Con el puerto `12446`, el usuario `avnadmin`, su contraseña y la base de datos `defaultdb`, la conexión funciona (1572 ms). El servidor responde con **PostgreSQL 18.7** sobre Linux x86_64 y DBeaver usa el controlador **PostgreSQL JDBC Driver 42.7.14**.
+
+`[📸 T1_07_conexion_correcta.png]`
+
+**Conclusión:** de los parámetros por defecto del cliente, tres no coinciden con los de Aiven: el **puerto**, las **credenciales** y la **base de datos**. Hay que tomarlos siempre del apartado *Connection information* del servicio.
+
+**Nota sobre SSL:** aunque Aiven exige SSL (`sslmode=require`), la conexión funciona sin configurarlo porque el controlador JDBC usa por defecto `sslmode=prefer`, que cifra la conexión si el servidor lo admite pero **no verifica el certificado** del servidor.
 
 ---
 
