@@ -12,7 +12,7 @@
 | 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_08) |
 | 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
 | 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06) |
-| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 y T4_02 hechas; siguiente: captura de Npgsql en Dependencias → Paquetes) |
+| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 a T4_03 hechas, API escrita en GestionClientesJRR/; siguiente: pegar la API en Visual Studio y diseñar el formulario) |
 | Documento final en Google Docs | ⏳ Pendiente |
 
 **Siguiente paso (Tarea 4):**
@@ -314,7 +314,120 @@ Una vez instalado, el panel derecho muestra **Instalado: 11.0.0** y el botón *D
 
 `[📸 T4_02_nuget_npgsql.png]`
 
-_(pendiente: Npgsql en Dependencias → Paquetes, API de gestión, formulario y pruebas)_
+Para comprobar que el componente se ha **incorporado** al proyecto, en el **Explorador de soluciones** se despliega `GestionClientesJRR` → **Dependencias** → **Paquetes**, donde aparece **Npgsql (11.0.0)**. Visual Studio también lo ha registrado en el archivo del proyecto (`GestionClientesJRR.csproj`) como referencia de paquete:
+
+```xml
+<PackageReference Include="Npgsql" Version="11.0.0" />
+```
+
+Así, cualquiera que abra o compile el proyecto descarga el componente automáticamente (*restauración de paquetes NuGet*), sin copiar librerías a mano.
+
+`[📸 T4_03_npgsql_instalado.png]`
+
+### 4.3 API de gestión de la base de datos
+
+La API de acceso a datos se separa de la interfaz en dos clases, añadidas con **Proyecto → Agregar clase...**:
+
+- **`Cliente`**: el **modelo**. Representa una fila de la tabla `ClientesJRR`, con una propiedad por columna.
+- **`GestorClientesBD`**: la **API de gestión**. Agrupa todas las operaciones contra la base de datos remota. El formulario solo llama a sus métodos y nunca escribe SQL. Así, si cambiara el SGBD, solo habría que modificar esta clase.
+
+El código completo está en la carpeta `GestionClientesJRR/` del repositorio (`Cliente.cs` y `GestorClientesBD.cs`).
+
+#### Clase `Cliente`
+
+```csharp
+public class Cliente
+{
+    public string DNI { get; set; } = "";
+    public string Nombre { get; set; } = "";
+    public string Apellidos { get; set; } = "";
+}
+```
+
+#### Cadena de conexión
+
+La conexión se configura con los mismos parámetros que en DBeaver (apartado 2.4), pero apuntando a la base de datos `GClientesJRR`:
+
+```csharp
+private const string CadenaConexion =
+    "Host=pg-juanrr-juanruizramirez92-a65f.b.aivencloud.com;" +
+    "Port=12446;" +
+    "Database=GClientesJRR;" +
+    "Username=avnadmin;" +
+    "Password=********;" +
+    "SSL Mode=Require";
+```
+
+`SSL Mode=Require` obliga a que la conexión vaya cifrada, como exige Aiven. La contraseña no se muestra en el documento ni se sube al repositorio.
+
+#### Métodos de la API
+
+| Método | Sentencia SQL | Devuelve |
+|---|---|---|
+| `ProbarConexionAsync()` | (abre la conexión) | Versión de PostgreSQL y base de datos conectada |
+| `ObtenerClientesAsync()` | `SELECT ... ORDER BY "Apellidos", "Nombre"` | Lista de todos los clientes |
+| `ObtenerClienteAsync(dni)` | `SELECT ... WHERE "DNI" = @dni` | El cliente, o `null` si no existe |
+| `InsertarClienteAsync(cliente)` | `INSERT INTO "ClientesJRR" ...` | Filas insertadas |
+| `ActualizarClienteAsync(cliente)` | `UPDATE "ClientesJRR" SET ... WHERE "DNI" = @dni` | Filas modificadas |
+| `EliminarClienteAsync(dni)` | `DELETE FROM "ClientesJRR" WHERE "DNI" = @dni` | Filas eliminadas |
+
+Ejemplo de método (lectura de todos los clientes):
+
+```csharp
+public async Task<List<Cliente>> ObtenerClientesAsync()
+{
+    var clientes = new List<Cliente>();
+
+    await using var conexion = new NpgsqlConnection(CadenaConexion);
+    await conexion.OpenAsync();
+
+    await using var comando = new NpgsqlCommand(
+        "SELECT \"DNI\", \"Nombre\", \"Apellidos\" FROM \"ClientesJRR\" ORDER BY \"Apellidos\", \"Nombre\"",
+        conexion);
+    await using var lector = await comando.ExecuteReaderAsync();
+
+    while (await lector.ReadAsync())
+    {
+        clientes.Add(new Cliente
+        {
+            DNI = lector.GetString(0).Trim(),
+            Nombre = lector.GetString(1),
+            Apellidos = lector.GetString(2)
+        });
+    }
+
+    return clientes;
+}
+```
+
+Ejemplo de método con parámetros (inserción):
+
+```csharp
+public async Task<int> InsertarClienteAsync(Cliente cliente)
+{
+    await using var conexion = new NpgsqlConnection(CadenaConexion);
+    await conexion.OpenAsync();
+
+    await using var comando = new NpgsqlCommand(
+        "INSERT INTO \"ClientesJRR\" (\"DNI\", \"Nombre\", \"Apellidos\") VALUES (@dni, @nombre, @apellidos)",
+        conexion);
+    comando.Parameters.AddWithValue("dni", cliente.DNI);
+    comando.Parameters.AddWithValue("nombre", cliente.Nombre);
+    comando.Parameters.AddWithValue("apellidos", cliente.Apellidos);
+
+    return await comando.ExecuteNonQueryAsync();
+}
+```
+
+#### Decisiones de diseño
+
+- **Consultas parametrizadas** (`@dni`, `@nombre`...): los valores escritos por el usuario se envían aparte de la sentencia SQL, nunca concatenados. Así se evita la **inyección SQL**.
+- **Métodos asíncronos** (`async`/`await`): las consultas viajan por Internet hasta Aiven y tardan unos cientos de milisegundos. Con métodos asíncronos la ventana no se congela mientras se espera la respuesta.
+- **`await using`**: cada método abre la conexión y la cierra automáticamente al terminar, aunque haya un error. Npgsql reutiliza las conexiones internamente (*connection pooling*), así que abrir una por operación no penaliza el rendimiento.
+- **Identificadores entre comillas** (`"ClientesJRR"`, `"DNI"`...): la tabla y las columnas se crearon con mayúsculas y comillas (apartado 3), por lo que hay que nombrarlas igual en el código.
+- **`Trim()` en el DNI**: la columna es `CHAR(9)` (`bpchar`), que rellena con espacios. Se recortan por seguridad.
+
+_(pendiente: formulario y pruebas)_
 
 ---
 
