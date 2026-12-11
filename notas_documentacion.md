@@ -1,0 +1,146 @@
+# Práctica 3: Documentación Técnica — Notas para el documento
+
+> Borrador de contenido para trasladar al documento de Google Docs.
+> `[📸 archivo.png]` indica dónde va cada captura.
+
+---
+
+## Requisitos del documento (checklist final)
+
+- [ ] Portada
+- [ ] Índice automático
+- [ ] Encabezados y pies de página
+- [ ] Niveles de esquema (Título 1, Título 2, Título 3)
+- [ ] Formatos de fuente y párrafo
+- [ ] Imágenes (capturas)
+- [ ] Webgrafía
+- [ ] Contenidos
+
+---
+
+## 1. Instalación de la instancia del SGBD PostgreSQL en Aiven
+
+### 1.1 Creación de la instancia
+
+Para la instalación del servidor de base de datos se ha usado **Aiven for PostgreSQL**, un servicio en la nube que ofrece instancias de PostgreSQL gestionadas. Su capa gratuita permite crear un servidor remoto sin coste y sin tarjeta de crédito.
+
+Desde la consola de Aiven (https://console.aiven.io) se pulsa **"Create service"**, se elige **PostgreSQL** y se configura el servicio con estas opciones:
+
+- **Service tier: Free.** Es gratuito para siempre, pero el servicio se apaga solo si no se usa y no permite integraciones ni *connection pooling*.
+- **Cloud: Europe.** En el plan gratuito solo se puede elegir el continente; el proveedor y la región concreta solo se eligen en el plan *Professional*.
+- **Plan: Free-1-1gb**, con 1 máquina virtual, 1 CPU, 1 GB de RAM y 1 GB de almacenamiento.
+- **Nombre del servicio: `pg-juanrr`.** No se puede cambiar después de crearlo.
+- **Versión: PostgreSQL 18.** Viene fijada en el plan gratuito.
+- **Precio mensual:** gratuito.
+
+`[📸 T1_01_configuracion_servicio.png]`
+
+Al pulsar **"Create service"** la instancia tarda unos minutos en desplegarse. Cuando termina aparece el mensaje *"Your service is READY!"* y el estado pasa a **Running**. En el apartado *Connection information* se muestran los parámetros de conexión:
+
+| Parámetro | Valor |
+|---|---|
+| Host | `pg-juanrr-juanruizramirez92-a65f.b.aivencloud.com` |
+| Port | `12446` (no es el 5432 estándar de PostgreSQL) |
+| Database name | `defaultdb` |
+| User | `avnadmin` |
+| Password | Oculta (se revela con el icono del ojo) |
+| SSL mode | `require` (solo admite conexiones cifradas) |
+| CA certificate | Certificado para verificar el servidor |
+| Connection limit | 20 conexiones simultáneas |
+
+También se ofrece una **Service URI** que reúne todos los parámetros en una sola cadena:
+`postgres://avnadmin:<password>@<host>:12446/defaultdb?sslmode=require`
+
+`[📸 T1_02_datos_instancia.png]`
+
+### 1.2 Conexión con el cliente sin configurar
+
+En este apartado se intenta conectar al servidor con el cliente elegido en el punto 2 (**DBeaver**) sin ajustar la configuración: se indica solo el host del servidor y se dejan los valores por defecto del controlador.
+
+Se crea una conexión nueva (icono del enchufe con "+" → **PostgreSQL** → *Siguiente*) y solo se rellena el campo **Servidor** con el host de Aiven. El resto se queda por defecto:
+
+- Puerto: `5432`
+- Base de datos: `postgres`
+- Usuario: `postgres`
+- Contraseña: vacía
+
+`[📸 T1_03_conexion_sin_configurar.png]`
+
+Al pulsar **"Probar conexión..."** por primera vez, DBeaver avisa de que faltan los archivos del **controlador JDBC de PostgreSQL** y ofrece descargarlos. Se aceptan y se descargan solos desde el repositorio de Maven. Este paso solo hace falta la primera vez que se conecta a un SGBD de este tipo.
+
+#### Problemas encontrados
+
+**Problema 1: tiempo de espera agotado**
+
+- **Error:** `Connection attempt timed out`
+- **Causa:** DBeaver usa el puerto por defecto de PostgreSQL (`5432`), pero Aiven no lo usa: cada servicio tiene un puerto propio, en este caso `12446`. El servidor no responde en el 5432 y la conexión agota el tiempo de espera.
+- **Solución:** indicar el puerto que muestra Aiven en *Connection information* (`12446`).
+
+`[📸 T1_04_error_timeout.png]`
+
+**Problema 2:** _(pendiente)_
+
+---
+
+## 2. Conexión con el cliente
+
+### 2.1 Investigación de aplicaciones cliente gratuitas
+
+Existen varias aplicaciones gratuitas para conectarse a PostgreSQL y gestionar sus bases de datos, parecidas a MySQL Workbench:
+
+| Cliente | Tipo | Características |
+|---|---|---|
+| **DBeaver Community** | Escritorio (Windows, macOS, Linux) | Gratuito y de código abierto. Admite muchos SGBD (PostgreSQL, MySQL, Oracle, SQLite...). Incluye editor SQL, diagramas ER y exportación de datos. Es el más parecido a Workbench. |
+| **pgAdmin 4** | Escritorio / web | Cliente oficial de PostgreSQL. Muy completo para la administración, pero solo sirve para PostgreSQL. |
+| **Beekeeper Studio** | Escritorio | Interfaz sencilla y moderna. La versión gratuita tiene funciones limitadas. |
+| **Editor SQL de Aiven** | Online | Viene integrado en la consola de Aiven. Permite lanzar consultas sin instalar nada, pero es muy básico. |
+
+Se ha elegido **DBeaver Community** porque es gratuito, multiplataforma, admite varios SGBD y su interfaz se parece a la de MySQL Workbench.
+
+### 2.2 Instalación de DBeaver
+
+1. Se descarga el instalador de **DBeaver Community** para Windows desde https://dbeaver.io/download/
+2. Se ejecuta el instalador y se dejan las opciones por defecto.
+
+`[📸 T2_01_instalacion_dbeaver.png]`
+
+La primera vez que se abre, DBeaver pregunta si se quiere crear una base de datos de ejemplo. Se responde que no.
+
+### 2.3 Aspectos principales de la interfaz
+
+`[📸 T2_02_interfaz_dbeaver.png]`
+
+- **Barra de menús y barra de herramientas** (arriba). Desde ahí se crean conexiones (icono del enchufe con "+"), se abre el editor SQL y se confirman o deshacen transacciones.
+- **Database Navigator** (panel izquierdo). Muestra en árbol las conexiones, bases de datos, esquemas, tablas y demás objetos.
+- **Área de edición** (centro). Ahí se abren el editor SQL, los datos de las tablas y las propiedades de los objetos.
+- **Panel de proyectos** (abajo a la izquierda). Organiza las conexiones por proyecto.
+- **Panel de resultados** (debajo del editor). Muestra los resultados de las consultas en forma de tabla.
+
+### 2.4 Conexión con el servidor remoto
+
+_(pendiente)_
+
+---
+
+## 3. Creación de una base de datos
+
+_(pendiente: base de datos `GClientesJRR`, tabla `ClientesJRR`, 5 clientes)_
+
+---
+
+## 4. Creación de una aplicación de prueba
+
+_(pendiente: aplicación `GestionClientesJRR`)_
+
+---
+
+## Webgrafía
+
+- Aiven for PostgreSQL: https://aiven.io/postgresql
+- Consola de Aiven: https://console.aiven.io
+- Documentación de Aiven para PostgreSQL: https://aiven.io/docs/products/postgresql
+- DBeaver Community: https://dbeaver.io
+- Descarga de DBeaver: https://dbeaver.io/download/
+- pgAdmin: https://www.pgadmin.org
+- Beekeeper Studio: https://www.beekeeperstudio.io
+- Documentación oficial de PostgreSQL: https://www.postgresql.org/docs/
