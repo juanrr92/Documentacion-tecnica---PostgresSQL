@@ -17,7 +17,7 @@
 
 **Siguiente paso (Tarea 4):**
 - Lenguaje: **C#** en **Visual Studio Community** (.NET)
-- Pendiente de decidir: **Windows Forms** (recomendado) o **WPF**
+- Tipo de proyecto: **Aplicación de Windows Forms (C#)** sobre **.NET 10** (decidido)
 - Componente de conexión: **Npgsql**, desde el gestor de paquetes NuGet
 - Comprobar en Visual Studio Installer que está instalada la carga de trabajo **"Desarrollo de escritorio de .NET"**
 - Plan: 1) crear el proyecto `GestionClientesJRR` → 2) instalar Npgsql con NuGet → 3) API de gestión (`Cliente` + `GestorClientesBD`: listar, buscar, insertar, modificar, eliminar) → 4) formulario con `DataGridView` y botones → 5) ejecutar y probar
