@@ -78,7 +78,15 @@ Al pulsar **"Probar conexión..."** por primera vez, DBeaver avisa de que faltan
 
 `[📸 T1_04_error_timeout.png]`
 
-**Problema 2:** _(pendiente)_
+**Problema 2: autenticación SCRAM sin contraseña**
+
+- **Error:** `The server requested SCRAM-based authentication, but no password was provided`
+- **Causa:** con el puerto correcto el servidor ya responde, pero exige autenticación **SCRAM-SHA-256** (el método de contraseña cifrada que usa PostgreSQL por defecto) y no se ha enviado contraseña. Además, el usuario por defecto `postgres` no es el que crea Aiven.
+- **Solución:** usar las credenciales que indica Aiven en *Connection information*: usuario `avnadmin` y su contraseña.
+
+`[📸 T1_05_error_autenticacion.png]`
+
+**Problema 3:** _(pendiente)_
 
 ---
 
