@@ -2,7 +2,6 @@
 
 > Borrador de contenido para trasladar al documento de Google Docs.
 > `[📸 archivo.png]` indica dónde va cada captura. Todas están en la carpeta `capturas/`.
-> `[⚠️ ...]` marca capturas que faltan (opcionales: el apartado se entiende con el texto).
 
 ---
 
@@ -11,8 +10,8 @@
 | Tarea | Estado |
 |---|---|
 | 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_08) |
-| 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04; falta la del instalador, opcional) |
-| 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06; faltan las de los 2 errores, opcionales) |
+| 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
+| 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06) |
 | 4. Aplicación `GestionClientesJRR` | ⏳ Pendiente |
 | Documento final en Google Docs | ⏳ Pendiente |
 
@@ -161,8 +160,6 @@ Se ha elegido **DBeaver Community** porque es gratuito, multiplataforma, admite 
 1. Se descarga el instalador de **DBeaver Community** para Windows desde https://dbeaver.io/download/
 2. Se ejecuta el instalador y se dejan las opciones por defecto.
 
-`[⚠️ Falta captura del instalador de DBeaver (opcional)]`
-
 La primera vez que se abre, DBeaver pregunta si se quiere crear una base de datos de ejemplo. Se responde que no.
 
 ### 2.3 Aspectos principales de la interfaz
@@ -216,8 +213,6 @@ Primero se intenta crear desde el asistente de DBeaver (clic derecho en **Bases 
 - **Causa:** por defecto la conexión trabaja solo con la base de datos indicada al configurarla (`defaultdb`).
 - **Solución:** clic derecho en la conexión → **Editar conexión** (`F4`) → pestaña **General** → marcar **"Mostrar todas las bases de datos"**.
 
-`[⚠️ Falta captura del error (opcional)]`
-
 **Problema 2: permiso denegado sobre el tablespace**
 
 - **Error:** `SQL Error [42501]: ERROR: permission denied for tablespace pg_default`
@@ -225,8 +220,6 @@ Primero se intenta crear desde el asistente de DBeaver (clic derecho en **Bases 
 - **Solución:** crear la base de datos con una sentencia SQL sin la cláusula `TABLESPACE`. Así se usa el *tablespace* por defecto sin pedir permisos especiales.
 
 `[📸 T3_01_asistente_crear_bd.png]` (en el asistente se ve el campo *Espacio de tablas* con `pg_default`, que es lo que provoca el error)
-
-`[⚠️ Falta captura del mensaje de error (opcional)]`
 
 **Creación mediante SQL**
 
