@@ -12,7 +12,7 @@
 | 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_08) |
 | 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
 | 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06) |
-| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 a T4_03 hechas; API y formulario escritos en GestionClientesJRR/; siguiente: renombrar Form1 a FrmGestionClientes en Visual Studio, pegar FrmGestionClientes.cs y FrmGestionClientes.Designer.cs, capturas T4_04 y T4_05) |
+| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 a T4_04 hechas; código completo en GestionClientesJRR/ y pegado en Visual Studio; siguiente: ejecutar con F5, captura T4_05 y pruebas) |
 | Documento final en Google Docs | ⏳ Pendiente |
 
 **Siguiente paso (Tarea 4):**
