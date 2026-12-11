@@ -43,6 +43,7 @@ namespace GestionClientesJRR
             dgvClientes.AllowUserToDeleteRows = false;
             dgvClientes.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvClientes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvClientes.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvClientes.Location = new Point(12, 12);
             dgvClientes.MultiSelect = false;
             dgvClientes.Name = "dgvClientes";
