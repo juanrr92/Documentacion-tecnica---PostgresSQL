@@ -165,7 +165,29 @@ Tras comprobarla con **"Probar conexión..."** se pulsa **Finalizar**. La conexi
 
 ## 3. Creación de una base de datos
 
-_(pendiente: base de datos `GClientesJRR`, tabla `ClientesJRR`, 5 clientes)_
+### 3.1 Creación de la base de datos `GClientesJRR`
+
+**Nota sobre mayúsculas:** PostgreSQL pasa a minúsculas los identificadores escritos sin comillas (`GClientesJRR` se guardaría como `gclientesjrr`). Para conservar el nombre exacto que pide el enunciado, se crea entre comillas dobles: `"GClientesJRR"`.
+
+Primero se intenta crear desde el asistente de DBeaver (clic derecho en **Bases de Datos** → **Crear nueva base de datos**), lo que da lugar a dos problemas.
+
+**Problema 1: modo de múltiples bases de datos desactivado**
+
+- **Error:** *"No se puede crear una base de datos si el modo de múltiples bases de datos está desactivado. Active la opción 'Mostrar todas las bases de datos' en la configuración de la conexión."*
+- **Causa:** por defecto la conexión trabaja solo con la base de datos indicada al configurarla (`defaultdb`).
+- **Solución:** clic derecho en la conexión → **Editar conexión** (`F4`) → pestaña **General** → marcar **"Mostrar todas las bases de datos"**.
+
+`[📸 T3_01_error_multiples_bd.png]`
+
+**Problema 2: permiso denegado sobre el tablespace**
+
+- **Error:** `SQL Error [42501]: ERROR: permission denied for tablespace pg_default`
+- **Causa:** el asistente de DBeaver genera la sentencia `CREATE DATABASE` indicando de forma explícita el *tablespace* `pg_default`. En Aiven el usuario `avnadmin` no es superusuario, por seguridad del servicio gestionado, y no tiene permiso para indicar *tablespaces* de forma explícita.
+- **Solución:** crear la base de datos con una sentencia SQL sin la cláusula `TABLESPACE`. Así se usa el *tablespace* por defecto sin pedir permisos especiales.
+
+`[📸 T3_02_error_tablespace.png]`
+
+_(pendiente: creación con SQL, tabla `ClientesJRR`, 5 clientes)_
 
 ---
 
