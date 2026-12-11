@@ -12,7 +12,7 @@
 | 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_08) |
 | 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
 | 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06) |
-| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 a T4_03 hechas, API escrita en GestionClientesJRR/; siguiente: pegar la API en Visual Studio y diseñar el formulario) |
+| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 a T4_03 hechas; API y formulario escritos en GestionClientesJRR/; siguiente: pegar Form1.cs y Form1.Designer.cs, capturas T4_04 y T4_05) |
 | Documento final en Google Docs | ⏳ Pendiente |
 
 **Siguiente paso (Tarea 4):**
@@ -427,7 +427,39 @@ public async Task<int> InsertarClienteAsync(Cliente cliente)
 - **Identificadores entre comillas** (`"ClientesJRR"`, `"DNI"`...): la tabla y las columnas se crearon con mayúsculas y comillas (apartado 3), por lo que hay que nombrarlas igual en el código.
 - **`Trim()` en el DNI**: la columna es `CHAR(9)` (`bpchar`), que rellena con espacios. Se recortan por seguridad.
 
-_(pendiente: formulario y pruebas)_
+### 4.4 Diseño del formulario
+
+El formulario principal (`Form1`) muestra el contenido de la tabla y permite gestionarlo. Su diseño está en `Form1.Designer.cs` y se puede editar desde el diseñador visual de Visual Studio.
+
+| Control | Nombre | Función |
+|---|---|---|
+| `DataGridView` | `dgvClientes` | Muestra los clientes de la base de datos en forma de tabla. Es de solo lectura y selecciona filas completas. |
+| `GroupBox` | `grpCliente` | Agrupa los campos de edición, con el título "Datos del cliente". |
+| `TextBox` | `txtDni` | DNI. Admite como máximo 9 caracteres y pasa a mayúsculas automáticamente. |
+| `TextBox` | `txtNombre` | Nombre, como máximo 20 caracteres (igual que la columna). |
+| `TextBox` | `txtApellidos` | Apellidos, como máximo 40 caracteres (igual que la columna). |
+| `Button` | `btnCargar` | Vuelve a cargar los clientes desde Aiven. |
+| `Button` | `btnAnadir` | Inserta un cliente nuevo. |
+| `Button` | `btnModificar` | Modifica el nombre y los apellidos del cliente con ese DNI. |
+| `Button` | `btnEliminar` | Elimina el cliente, pidiendo confirmación antes. |
+| `Button` | `btnLimpiar` | Vacía los campos. |
+| `StatusStrip` | `stsEstado` / `lblEstado` | Barra de estado con el resultado de la conexión y de cada operación. |
+
+`[📸 T4_04_diseno_formulario.png]`
+
+### 4.5 Lógica del formulario
+
+El código de `Form1.cs` no contiene SQL: usa siempre los métodos de `GestorClientesBD` (apartado 4.3).
+
+- **Al abrir la ventana** (`Form1_Load`) se prueba la conexión con `ProbarConexionAsync()`, se cargan los clientes con `ObtenerClientesAsync()` y se muestran en el `DataGridView` asignando la lista a su propiedad `DataSource`. Las columnas se generan solas a partir de las propiedades de la clase `Cliente`.
+- **Al seleccionar una fila** se rellenan los campos con los datos de ese cliente.
+- **Añadir y Modificar** validan antes los datos: el DNI debe tener 8 números y una letra, y el nombre y los apellidos son obligatorios. Así se aplican en la interfaz las mismas reglas que impone la tabla.
+- **Eliminar** pide confirmación antes de borrar.
+- **Tratamiento de errores:** todas las operaciones pasan por el método `EjecutarAsync`, que mientras se espera la respuesta de Aiven muestra el cursor de espera y desactiva los botones, y que captura los errores para mostrarlos en un mensaje en lugar de cerrar la aplicación. Los errores de PostgreSQL se identifican por su código `SqlState`: `23505` (*unique violation*, DNI repetido) y `23514` (*check violation*, formato de DNI no válido).
+
+`[📸 T4_05_aplicacion_funcionando.png]`
+
+_(pendiente: pruebas)_
 
 ---
 
