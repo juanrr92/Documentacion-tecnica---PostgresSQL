@@ -12,7 +12,7 @@
 | 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_08) |
 | 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
 | 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06) |
-| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 hecha; siguiente: instalar Npgsql) |
+| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 y T4_02 hechas; siguiente: captura de Npgsql en Dependencias → Paquetes) |
 | Documento final en Google Docs | ⏳ Pendiente |
 
 **Siguiente paso (Tarea 4):**
@@ -299,7 +299,22 @@ En Visual Studio: **Crear un proyecto** → **Aplicación de Windows Forms** (C#
 
 `[📸 T4_01_proyecto_creado.png]`
 
-_(pendiente: instalación de Npgsql, API de gestión, formulario y pruebas)_
+### 4.2 Descarga, instalación e incorporación del componente Npgsql
+
+Para que la aplicación se comunique con la base de datos remota se usa **Npgsql**, el proveedor de datos ADO.NET de código abierto para PostgreSQL. Es el equivalente al controlador JDBC que usa DBeaver, pero para .NET. Proporciona las clases `NpgsqlConnection` (conexión), `NpgsqlCommand` (sentencias SQL) y `NpgsqlDataReader` (lectura de resultados).
+
+El componente se distribuye como paquete **NuGet**, el gestor de paquetes de .NET. Visual Studio lo descarga desde el repositorio oficial **nuget.org**, lo instala y lo añade como dependencia del proyecto:
+
+1. En el **Explorador de soluciones**, clic derecho sobre el proyecto `GestionClientesJRR` → **Administrar paquetes NuGet...**
+2. En la pestaña **Examinar** se busca `Npgsql`.
+3. Se selecciona el paquete **Npgsql**, con autor verificado y más de 1.000 millones de descargas. No se eligen `Npgsql.EntityFrameworkCore.PostgreSQL` (para usar el ORM Entity Framework Core) ni los demás complementos (JSON, datos geográficos, telemetría...), porque la aplicación trabajará con SQL directo.
+4. Se pulsa **Instalar** con la última versión estable, **11.0.0**, y se aceptan los cambios. NuGet descarga el paquete y sus dependencias desde nuget.org.
+
+Una vez instalado, el panel derecho muestra **Instalado: 11.0.0** y el botón *Desinstalar*. La pestaña *LÉAME* incluye un ejemplo rápido (*Quickstart*) de uso de la librería.
+
+`[📸 T4_02_nuget_npgsql.png]`
+
+_(pendiente: Npgsql en Dependencias → Paquetes, API de gestión, formulario y pruebas)_
 
 ---
 
