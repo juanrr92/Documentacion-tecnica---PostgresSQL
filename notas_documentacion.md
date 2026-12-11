@@ -12,7 +12,7 @@
 | 1. Instancia de PostgreSQL en Aiven | ✅ Completa (capturas T1_01 a T1_08) |
 | 2. Cliente DBeaver | ✅ Completa (capturas T2_01 a T2_04) |
 | 3. Base de datos `GClientesJRR`, tabla `ClientesJRR`, 6 clientes | ✅ Completa (capturas T3_01 a T3_06) |
-| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 a T4_04 hechas; código completo en GestionClientesJRR/ y pegado en Visual Studio; siguiente: ejecutar con F5, captura T4_05 y pruebas) |
+| 4. Aplicación `GestionClientesJRR` | 🔄 En curso (T4_01 a T4_05 hechas; aplicación funcionando; siguiente: prueba de inserción T4_06) |
 | Documento final en Google Docs | ⏳ Pendiente |
 
 **Siguiente paso (Tarea 4):**
@@ -459,9 +459,15 @@ El código de `FrmGestionClientes.cs` no contiene SQL: usa siempre los métodos 
 - **Eliminar** pide confirmación antes de borrar.
 - **Tratamiento de errores:** todas las operaciones pasan por el método `EjecutarAsync`, que mientras se espera la respuesta de Aiven muestra el cursor de espera y desactiva los botones, y que captura los errores para mostrarlos en un mensaje en lugar de cerrar la aplicación. Los errores de PostgreSQL se identifican por su código `SqlState`: `23505` (*unique violation*, DNI repetido) y `23514` (*check violation*, formato de DNI no válido).
 
+### 4.6 Ejecución y pruebas
+
+Al ejecutar la aplicación (`F5`), la ventana se conecta con el servidor remoto de Aiven y muestra el contenido de la tabla `ClientesJRR`: los 6 clientes insertados en el apartado 3.3. La barra de estado confirma la conexión: *"Conectado: PostgreSQL 18.7 - BD GClientesJRR - 6 clientes"*. Al seleccionar una fila, sus datos aparecen en los campos de la derecha.
+
 `[📸 T4_05_aplicacion_funcionando.png]`
 
-_(pendiente: pruebas)_
+**Problema encontrado:** en la primera ejecución los títulos de las columnas salían cortados. La cabecera del `DataGridView` tiene por defecto una altura fija (23 píxeles), insuficiente cuando Windows usa una escala de pantalla mayor del 100 %. Se soluciona en el diseñador: en la ventana **Propiedades** de `dgvClientes` se cambia **`ColumnHeadersHeightSizeMode`** a **`AutoSize`**, para que la altura se ajuste al texto.
+
+_(pendiente: prueba de inserción)_
 
 ---
 
